@@ -206,8 +206,27 @@ function reply(text){
  if(/[а-яё]/i.test(raw))return "Давай попробуем по-английски! Например: “I like music” (Мне нравится музыка). Напиши одно короткое предложение, а я помогу его улучшить.";
  return "Good effort! I can help with simple English practice. Try asking me to translate a common word, explain Present Simple, or give you a mini quiz.\nОтлично, что ты практикуешься! Попроси перевести слово, объяснить Present Simple или дать мини-тест.";
 }
-let voiceOutputEnabled=false;
-function speakMochi(text){if(!voiceOutputEnabled||!("speechSynthesis" in window))return;speechSynthesis.cancel();String(text).split(/\n+/).filter(Boolean).forEach(line=>{const u=new SpeechSynthesisUtterance(line);u.lang=/[а-яё]/i.test(line)?"ru-RU":"en-US";u.rate=0.92;u.pitch=1.08;const voices=speechSynthesis.getVoices();const v=voices.find(x=>x.lang===u.lang)||voices.find(x=>x.lang.startsWith(u.lang.slice(0,2)));if(v)u.voice=v;speechSynthesis.speak(u)});}
+let voiceOutputEnabled=true;
+function setMochiMood(mood,caption){
+ state.emotion=mood;
+ const pet=$("tutorPet");
+ if(pet){pet.innerHTML=mascot(mood,"cat");pet.classList.toggle("mascot-speaking",mood==="speaking");}
+ if(caption){$("mochiCaption").textContent=caption;$("moodLabel").textContent=mood==="listening"?"I’m listening…":mood==="speaking"?"Mochi is talking…":mood==="thinking"?"Thinking…":"Here with you";}
+}
+function speakMochi(text){
+ if(!voiceOutputEnabled||!("speechSynthesis" in window))return;
+ speechSynthesis.cancel();
+ const lines=String(text).split(/\n+/).filter(Boolean);
+ lines.forEach(line=>{
+  const u=new SpeechSynthesisUtterance(line);
+  u.lang=/[а-яё]/i.test(line)?"ru-RU":"en-US";u.rate=0.92;u.pitch=1.08;
+  const voices=speechSynthesis.getVoices();const v=voices.find(x=>x.lang===u.lang)||voices.find(x=>x.lang.startsWith(u.lang.slice(0,2)));if(v)u.voice=v;
+  u.onstart=()=>setMochiMood("speaking",line);
+  u.onend=()=>setMochiMood("happy",lines[lines.length-1]||"");
+  u.onerror=()=>setMochiMood("happy",line);
+  speechSynthesis.speak(u);
+ });
+}
 async function send(){
  const input=$("chatInput"),t=input.value.trim();if(!t)return;
  state.chat.push({role:"user",text:t});input.value="";state.emotion="thinking";renderChat();
@@ -215,12 +234,38 @@ async function send(){
  const status=$("chatStatus");if(status)status.textContent="Offline tutor · practising";
  await new Promise(resolve=>setTimeout(resolve,250));
  const r=reply(t);
- state.chat.push({role:"assistant",text:r});speakMochi(r);state.emotion="happy";if(/^[b]$/i.test(t.trim()))state.correct++;
- $("sendChat").disabled=false;save();renderChat();renderEmotionControls();$("tutorPet").innerHTML=mascot();
- if(status)status.textContent="Offline tutor · ready";
+ state.chat.push({role:"assistant",text:r});$("mochiCaption").textContent=r;speakMochi(r);state.emotion="happy";if(/^[b]$/i.test(t.trim()))state.correct++;
+ $("sendChat").disabled=false;save();renderChat();setMochiMood("happy",r);
+ if(status)status.textContent="Voice ready · you can keep talking";
 }
-$("voiceOutBtn").onclick=()=>{voiceOutputEnabled=!voiceOutputEnabled;$("voiceOutBtn").textContent=voiceOutputEnabled?"🔊 Voice on":"🔊 Voice off";$("voiceOutBtn").setAttribute("aria-pressed",String(voiceOutputEnabled));if(voiceOutputEnabled){speakMochi("Hello! I am Mochi. Let us practise English together.");$("chatStatus").textContent="Voice enabled · browser speech"}else{if("speechSynthesis"in window)speechSynthesis.cancel();$("chatStatus").textContent="Voice off · text chat ready"}};
-$("sendChat").onclick=send;$("chatInput").addEventListener("keydown",e=>{if(e.key==="Enter")send()});$("clearChat").onclick=()=>{state.chat=[];renderChat()};$("voiceBtn").onclick=()=>{let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert("Speech recognition is not supported in this browser. You can still use the text chat.");return}let rec=new SR();rec.lang="en-US";rec.onstart=()=>{state.emotion="listening";$("tutorPet").innerHTML=mascot()};rec.onresult=e=>{$("chatInput").value=e.results[0][0].transcript;state.emotion="happy";$("tutorPet").innerHTML=mascot()};rec.onerror=()=>alert("Could not recognise speech. Please try again.");rec.start()};
+
+$("sendChat").onclick=send;$("chatInput").addEventListener("keydown",e=>{if(e.key==="Enter")send()});$("clearChat").onclick=()=>{state.chat=[];renderChat()};let recognition=null,recognitionActive=false;
+function stopRecognition(){
+ recognitionActive=false;if(recognition){try{recognition.stop()}catch(e){}}
+ $("voiceBtn").textContent="🎙 Start speaking";$("chatStatus").textContent="Voice ready";
+ setMochiMood("happy","I’m ready. Tap the microphone when you want to speak.");
+}
+function startRecognition(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){$("chatStatus").textContent="Speech recognition isn’t supported in this browser. You can type instead.";return}
+ if(recognitionActive){stopRecognition();return}
+ recognition=new SR();recognition.lang="en-US";recognition.continuous=true;recognition.interimResults=true;recognition.maxAlternatives=1;recognitionActive=true;
+ $("voiceBtn").textContent="■ Stop speaking";$("chatStatus").textContent="Listening… take your time";setMochiMood("listening","I’m listening. Take your time.");
+ recognition.onresult=e=>{
+  let finalText="",interim="";
+  for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)finalText+=t+" ";else interim+=t}
+  if(finalText.trim()){$("chatInput").value=($("chatInput").value+" "+finalText).trim();$("mochiCaption").textContent=$("chatInput").value}
+  else if(interim)$("mochiCaption").textContent=interim;
+ };
+ recognition.onerror=e=>{
+  if(e.error==="not-allowed"||e.error==="service-not-allowed"){recognitionActive=false;$("voiceBtn").textContent="🎙 Start speaking";$("chatStatus").textContent="Allow microphone access in Safari settings, then try again."}
+  else if(e.error!=="no-speech")$("chatStatus").textContent="Microphone paused. Tap to try again.";
+ };
+ recognition.onend=()=>{
+  if(recognitionActive){try{recognition.start()}catch(e){recognitionActive=false;$("voiceBtn").textContent="🎙 Start speaking";$("chatStatus").textContent="Listening stopped. Tap to continue."}}
+ };
+}
+$("voiceBtn").onclick=startRecognition;
 $("nameInput").onchange=()=>{state.name=$("nameInput").value.trim()||"Student";save()};$("saveProfile").onclick=()=>{state.name=$("nameInput").value.trim()||"Student";state.level=$("levelSelect").value;state.goal=+$("goalSelect").value;save();alert("Your settings have been saved.")};$("resetData").onclick=()=>{if(confirm("Delete all Wordifox demo data from this browser?")){localStorage.removeItem("wordify-v1");state={...defaults,words:[],tasks:[false,false,false,false,false]};render()}};
 render();
 })();
