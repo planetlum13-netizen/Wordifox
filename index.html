@@ -118,27 +118,27 @@ $("writingBtn").onclick=()=>{let box=$("exercise");box.style.display="block";box
 function renderChat(){let box=$("chatBox");box.innerHTML=state.chat.map(m=>`<div class="bubble ${m.role==="user"?"me":""}">${esc(m.text)}</div>`).join("")||'<div class="bubble">Hi! I’m Mochi. Let’s practise English together!</div>';box.scrollTop=box.scrollHeight}
 function reply(text){
  const raw=String(text||"").trim(),t=raw.toLowerCase();
- const say=(en,ru)=>state.level==="A1"||state.level==="A2"?en+"\\n"+ru:en;
- if(/^(hi|hello|hey|good morning|good afternoon|good evening)\\b/.test(t))return say("Hello! I'm Mochi. How are you today?","Привет! Я Мочи. Как ты сегодня?");
- if(/\\b(my name is|what is your name|what's your name)\\b/.test(t)||/как тебя зовут|меня зовут/.test(t))return say("I'm Mochi, your English study buddy! What's your name?","Я Мочи, твой помощник по английскому! А как тебя зовут?");
- if(/\\b(thank you|thanks)\\b/.test(t)||/спасибо/.test(t))return say("You're welcome! You're doing great. Let's learn one more thing!","Пожалуйста! Ты молодец. Давай выучим ещё что-нибудь!");
- if(/\\b(help|что ты умеешь|помоги)\\b/.test(t))return "I can practise simple conversations, explain basic grammar, translate common words and give you mini quizzes.\\nЯ могу тренировать диалоги, объяснять грамматику, переводить простые слова и задавать мини-тесты.";
- const tr=t.match(/(?:what does|translate|переведи|что значит)\\s*[“"]?([a-z][a-z -]{0,30})[”"]?/i);
+ const say=(en,ru)=>state.level==="A1"||state.level==="A2"?en+"\n"+ru:en;
+ if(/^(hi|hello|hey|good morning|good afternoon|good evening)\b/.test(t))return say("Hello! I'm Mochi. How are you today?","Привет! Я Мочи. Как ты сегодня?");
+ if(/\b(my name is|what is your name|what's your name)\b/.test(t)||/как тебя зовут|меня зовут/.test(t))return say("I'm Mochi, your English study buddy! What's your name?","Я Мочи, твой помощник по английскому! А как тебя зовут?");
+ if(/\b(thank you|thanks)\b/.test(t)||/спасибо/.test(t))return say("You're welcome! You're doing great. Let's learn one more thing!","Пожалуйста! Ты молодец. Давай выучим ещё что-нибудь!");
+ if(/\b(help|что ты умеешь|помоги)\b/.test(t))return "I can practise simple conversations, explain basic grammar, translate common words and give you mini quizzes.\nЯ могу тренировать диалоги, объяснять грамматику, переводить простые слова и задавать мини-тесты.";
+ const tr=t.match(/(?:what does|translate|переведи|что значит)\s*[“"]?([a-z][a-z -]{0,30})[”"]?/i);
  const dictionary={hello:"привет",beautiful:"красивый",happy:"счастливый",sad:"грустный",book:"книга",cat:"кошка",dog:"собака",school:"школа",friend:"друг",family:"семья",water:"вода",apple:"яблоко",because:"потому что",learn:"учить",study:"заниматься",curious:"любознательный",love:"любовь; любить",house:"дом",home:"дом",food:"еда",good:"хороший",great:"отличный",small:"маленький",big:"большой"};
- if(tr){let w=tr[1].trim().toLowerCase().replace(/[?.!,]+$/,"");return dictionary[w]?w+" — "+dictionary[w]+".\\nTry making a sentence with this word!":"I don't have an offline translation for “"+w+"” yet. You can add it to your Vocabulary with a translation.\\nПока нет офлайн-перевода этого слова. Добавь его в словарь вручную."}
- if(/\\bi am agree\\b/.test(t))return "Small correction: say “I agree”, not “I am agree”. “Agree” is a verb, so we don't use “am” here.\\nПопробуй составить ещё одно предложение с “I agree”.";
- if(/\\bshe go\\b|\\bhe go\\b|\\bit go\\b/.test(t))return "Correction: “She goes” / “He goes” / “It goes”. In Present Simple, add -s to the verb with he, she or it.\\nСоставь своё предложение с “She goes”.";
- if(/\\bhe have\\b|\\bshe have\\b/.test(t))return "Correction: “He has” / “She has”. With he, she and it, “have” changes to “has”.";
- if(/\\bi has\\b/.test(t))return "Correction: “I have”, not “I has”. With I, you, we and they, use “have”.";
- if(/\\b(present simple|настоящее простое)\\b/.test(t))return "Present Simple describes habits and facts. Example: “I play tennis.” With he/she/it: “She plays tennis.”\\nPresent Simple — привычки и факты.";
- if(/\\b(past simple|прошедшее время)\\b/.test(t))return "Past Simple describes finished actions in the past: “I watched a film yesterday.” Regular verbs often take -ed.\\nPast Simple — завершённые действия в прошлом.";
- if(/\\bbecause\\b/.test(t))return "Nice use of “because”! It gives a reason. Example: “I'm happy because it's sunny.” Can you tell me one thing you like and why?";
- if(/\\bhow are you\\b|как дела/.test(t))return say("I'm happy to practise with you! How are you feeling today?","У меня всё хорошо! А как ты себя сегодня чувствуешь?");
- if(/\\b(quiz|test|вопрос|задай|проверь)\\b/.test(t))return "Mini quiz! Choose the correct sentence: “She ___ a new book.”\\nA) have  B) has  C) having\\nНапиши A, B или C.";
+ if(tr){let w=tr[1].trim().toLowerCase().replace(/[?.!,]+$/,"");return dictionary[w]?w+" — "+dictionary[w]+".\nTry making a sentence with this word!":"I don't have an offline translation for “"+w+"” yet. You can add it to your Vocabulary with a translation.\nПока нет офлайн-перевода этого слова. Добавь его в словарь вручную."}
+ if(/\bi am agree\b/.test(t))return "Small correction: say “I agree”, not “I am agree”. “Agree” is a verb, so we don't use “am” here.\nПопробуй составить ещё одно предложение с “I agree”.";
+ if(/\bshe go\b|\bhe go\b|\bit go\b/.test(t))return "Correction: “She goes” / “He goes” / “It goes”. In Present Simple, add -s to the verb with he, she or it.\nСоставь своё предложение с “She goes”.";
+ if(/\bhe have\b|\bshe have\b/.test(t))return "Correction: “He has” / “She has”. With he, she and it, “have” changes to “has”.";
+ if(/\bi has\b/.test(t))return "Correction: “I have”, not “I has”. With I, you, we and they, use “have”.";
+ if(/\b(present simple|настоящее простое)\b/.test(t))return "Present Simple describes habits and facts. Example: “I play tennis.” With he/she/it: “She plays tennis.”\nPresent Simple — привычки и факты.";
+ if(/\b(past simple|прошедшее время)\b/.test(t))return "Past Simple describes finished actions in the past: “I watched a film yesterday.” Regular verbs often take -ed.\nPast Simple — завершённые действия в прошлом.";
+ if(/\bbecause\b/.test(t))return "Nice use of “because”! It gives a reason. Example: “I'm happy because it's sunny.” Can you tell me one thing you like and why?";
+ if(/\bhow are you\b|как дела/.test(t))return say("I'm happy to practise with you! How are you feeling today?","У меня всё хорошо! А как ты себя сегодня чувствуешь?");
+ if(/\b(quiz|test|вопрос|задай|проверь)\b/.test(t))return "Mini quiz! Choose the correct sentence: “She ___ a new book.”\nA) have  B) has  C) having\nНапиши A, B или C.";
  if(/^[abc]$/i.test(t))return t.toLowerCase()==="b"?"Correct! “She has a new book.” With she, use has.":"Not quite. The correct answer is B: “She has a new book.”";
- if(/\\b(i am|i'm|my|i like|i have|i want)\\b/.test(t))return "Thank you for sharing! Let's keep going: can you add one more sentence with “because”?";
+ if(/\b(i am|i'm|my|i like|i have|i want)\b/.test(t))return "Thank you for sharing! Let's keep going: can you add one more sentence with “because”?";
  if(/[а-яё]/i.test(raw))return "Давай попробуем по-английски! Например: “I like music” (Мне нравится музыка). Напиши одно короткое предложение, а я помогу его улучшить.";
- return "Good effort! I can help with simple English practice. Try asking me to translate a common word, explain Present Simple, or give you a mini quiz.\\nОтлично, что ты практикуешься! Попроси перевести слово, объяснить Present Simple или дать мини-тест.";
+ return "Good effort! I can help with simple English practice. Try asking me to translate a common word, explain Present Simple, or give you a mini quiz.\nОтлично, что ты практикуешься! Попроси перевести слово, объяснить Present Simple или дать мини-тест.";
 }
 async function send(){
  const input=$("chatInput"),t=input.value.trim();if(!t)return;
