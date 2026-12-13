@@ -13,14 +13,24 @@ module.exports = async function handler(req, res) {
     const allowed = ["A1", "A2", "B1", "B2", "C1", "C2"];
     const safeLevel = allowed.includes(level) ? level : "A1";
     const history = Array.isArray(body.history) ? body.history.slice(-10) : [];
-    const messages = [
-      { role: "system", content: `You are Mochi, a kind, patient English tutor inside Wordifox. The learner's CEFR level is ${safeLevel}. Explain simply at this level. Support Russian when useful, gently correct mistakes, show a corrected version and a short reason, then ask one helpful follow-up question. Keep replies concise, encouraging, and age-appropriate. Do not claim to be human. If asked for translations, provide them. For unsafe requests, follow safety rules.` },
-      ...history.filter(x => x && ["user", "assistant"].includes(x.role) && typeof x.text === "string")
-        .map(x => ({ role: x.role, content: x.text.slice(0, 2000) })),
-    ];
-    // Ensure the latest message is included once.
-    if (!messages.some(x => x.role === "user" && x.content === message)) {
-      messages.push({ role: "user", content: message });
+    let messages;
+    if (body.action === "reviewWriting") {
+      const writing = String(body.text || "").trim().slice(0, 8000);
+      const topic = String(body.topic || "Free writing").slice(0, 200);
+      if (!writing) return res.status(400).json({ error: "Writing text is required" });
+      messages = [
+        { role: "system", content: `You are Mochi, a careful English writing teacher. The learner's CEFR level is ${safeLevel}. Review the learner's writing for the stated topic: ${topic}. Be kind but honest and specific. Give an estimated practice score from 0 to 100 (not an official CEFR/IELTS score), 2 strengths, concrete grammar/vocabulary/punctuation corrections with corrected examples, a corrected natural version that preserves the learner's meaning and level, and 2 focused exercises to work on mistakes. Do not praise incorrect language as correct. Explain briefly in simple Russian when helpful. Keep the feedback age-appropriate. Do not invent errors that are not in the text.` },
+        { role: "user", content: "Please review this writing:\\n\\n" + writing }
+      ];
+    } else {
+      messages = [
+        { role: "system", content: `You are Mochi, a kind, patient English tutor inside Wordifox. The learner's CEFR level is ${safeLevel}. Explain simply at this level. Support Russian when useful, gently correct mistakes, show a corrected version and a short reason, then ask one helpful follow-up question. Keep replies concise, encouraging, and age-appropriate. Do not claim to be human. If asked for translations, provide them. For unsafe requests, follow safety rules.` },
+        ...history.filter(x => x && ["user", "assistant"].includes(x.role) && typeof x.text === "string")
+          .map(x => ({ role: x.role, content: x.text.slice(0, 2000) })),
+      ];
+      if (!messages.some(x => x.role === "user" && x.content === message)) {
+        messages.push({ role: "user", content: message });
+      }
     }
     const upstream = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
