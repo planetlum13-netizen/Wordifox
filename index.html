@@ -110,23 +110,22 @@ function renderEmotionControls(){}
 $("addWord").onclick=async()=>{let word=$("wordInput").value.trim(),translation=$("translationInput").value.trim();if(!word){alert("Enter an English word first.");return}if(state.words.some(w=>w.word.toLowerCase()===word.toLowerCase())){alert("This word is already in your dictionary.");return}let btn=$("addWord");btn.disabled=true;btn.textContent="Looking up…";let item={id:Date.now().toString(),word,translation,reviewed:false,due:Date.now(),interval:0};try{let d=await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(word));if(d.ok){let data=await d.json(),entry=data[0],meaning=entry.meanings?.[0];item.ipa=entry.phonetic||entry.phonetics?.find(x=>x.text)?.text||"";item.pos=meaning?.partOfSpeech||"";item.example=meaning?.definitions?.find(x=>x.example)?.example||"";if(!item.translation){let tr=await fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(word)+"&langpair=en|ru");if(tr.ok){let tj=await tr.json();item.translation=tj.responseData?.translatedText||""}}} }catch(e){console.warn("Dictionary lookup unavailable",e)}if(!item.translation)item.translation="Перевод можно добавить вручную";state.words.unshift(item);$("wordInput").value="";$("translationInput").value="";btn.disabled=false;btn.textContent="＋ Add to my words";save();if(!item.ipa&&!translation)alert("Слово сохранено, но словарь сейчас недоступен. Добавь перевод вручную при необходимости.")};
 $("searchWords").addEventListener("input",renderWords);
 const people=["Mia","Tom","Emma","Noah","Lily","Oliver","Sofia","Jack","Amelia","Leo"];
-const things=["music","tennis","English","books","football","tea","films","art","science","games"];
-const places=["at home","in the park","at school","in the kitchen","near the station","in the garden","at the library","in town","at the café","by the river"];
-const verbs=[["play","plays"],["watch","watches"],["read","reads"],["study","studies"],["go","goes"],["cook","cooks"],["like","likes"],["visit","visits"],["write","writes"],["listen","listens"]];
+const things=["astronomy","history","biology","photography","architecture","geography","literature","chemistry","technology","volunteering","environment","psychology","painting","music theory","creative writing","world cultures","ocean life","space travel","healthy cooking","team sports","wildlife","ancient cities","modern art","fashion design","computer science","climate change","local traditions","classical music","mountain climbing","foreign languages","storytelling","marine science","robotics","theatre","wild plants","human rights","renewable energy","graphic design","folk dancing","film studies","public speaking","animal care","urban planning","mathematics","medieval history","digital media","nutrition","poetry","astronomy clubs","museum studies","craft making","bird watching","first aid","travel writing","community projects"];
+const articleWords=["apple","orange","umbrella","idea","engine","island","animal","artist","answer","address","airport","accident","activity","adventure","advertisement","adult","advice","agency","album","alligator","ambulance","amount","ankle","apartment","appearance","appointment","area","argument","arm","army","article","artist","audience","author","aunt","avenue","eagle","ear","earthquake","education","effect","effort","election","electrician","elephant","emotion","enemy","energy","entrance","envelope","episode","error","event","exam","example","exercise"];
 const generatedGrammar=[];
 for(let i=0;i<55;i++){
- const p=people[i%10],thing=things[(i*3)%10],place=places[(i*7)%10],v=verbs[(i*7)%10];
+ const p=people[i%10],thing=things[i],article=articleWords[i];
  generatedGrammar.push(
- ["Present Simple",p+" ___ "+thing+" every day.",[v[0],v[1],v[0]+"ing"],1,"With he or she, use the -s form: "+v[1]+"."],
- ["Present Simple","My friends ___ "+thing+" after school.",[v[1],"is "+v[0],v[0]],2,"With a plural subject, use the base verb."],
- ["To be",p+" ___ "+(i%2?"very friendly":"at "+(i%3?"school":"home"))+".",["am","is","are"],1,"Use is with a singular name."],
- ["Past Simple","Last weekend, "+p+" ___ "+thing+".",["enjoy","enjoyed","enjoys"],1,"A finished past action uses the past form."],
- ["Present Continuous",p+" is ___ "+(i%2?"a story":"dinner")+" now.",["read","reads","reading"],2,"After is, use the -ing form."],
- ["Prepositions","We meet ___ 9 o’clock.",["at","on","under"],0,"Use at with exact clock times."],
- ["Can / can’t",p+" ___ "+(i%2?"speak English":"swim")+".",["can","cans","is can"],0,"After can, use the base form of the verb."],
- ["Articles","She bought ___ "+(["umbrella","orange","interesting book","old camera","egg"][i%5])+".",["a","an","the"],1,"Use an before a vowel sound."],
- ["Comparatives","This exercise is ___ than the last one.",["easy","easier","easiest"],1,"Use the comparative form with than."],
- ["Future with will","I think it ___ rain tomorrow.",["will","is","does"],0,"Use will to talk about a future prediction."]
+ ["Present Simple",p+" ___ "+thing+".",["enjoy","enjoys","enjoying"],1,"With he or she, use the -s form: enjoys."],
+ ["Present Simple","My friends ___ "+thing+".",["enjoys","enjoy","enjoying"],1,"With a plural subject, use the base verb: enjoy."],
+ ["To be",p+" ___ curious about "+thing+".",["am","is","are"],1,"Use is with a singular name."],
+ ["Past Simple","Last weekend, "+p+" ___ about "+thing+".",["learn","learned","learns"],1,"A finished past action uses learned."],
+ ["Present Continuous",p+" is ___ about "+thing+" now.",["learn","learns","learning"],2,"After is, use the -ing form."],
+ ["Prepositions","The lesson about "+thing+" starts ___ 9 o’clock.",["at","on","under"],0,"Use at with exact clock times."],
+ ["Can / can’t",p+" ___ learn about "+thing+".",["can","cans","is can"],0,"After can, use the base form of the verb."],
+ ["Articles","She bought ___ "+article+".",["a","an","the"],1,"Use an before a vowel sound."],
+ ["Comparatives","This lesson about "+thing+" is ___ than the last one.",["easy","easier","easiest"],1,"Use the comparative form with than."],
+ ["Future with will","I think "+thing+" ___ be useful in the future.",["will","is","does"],0,"Use will to talk about a future prediction."]
  );
 }
 const largePracticeBank=practiceBank.concat(generatedGrammar);
@@ -181,7 +180,7 @@ const listenSubjects=["I","She","They","My brother","Our teacher","We","My best 
 const listenVerbs=["usually drink tea","are learning English","walk to school","play tennis","are cooking dinner","visit their grandparents","read a story","listen to music","work in a garden","watch a film"];
 const listenTimes=["every morning","right now","on Saturdays","after school","in the evening","at the weekend","twice a week","before breakfast"];
 for(let i=0;i<80;i++){
- const phrase=listenSubjects[i%10]+" "+listenVerbs[(i*3)%10]+" "+listenTimes[(i*5)%8]+"."; 
+ const phrase=listenSubjects[i%10]+" "+listenVerbs[(i*3)%10]+" "+listenTimes[(i*5)%8]+" during lesson "+(i+1)+"."; 
  const options=[phrase,"I never do that.","Where is the nearest shop?"].sort(()=>Math.random()-.5);
  listeningBank.push(["Listening · A1–B1","Listen to the sentence and choose what you hear. <button class=btn id=playCurrentAudio type=button>▶ Play phrase</button>",options,options.indexOf(phrase),"Listen for the subject, action and time expression.",phrase]);
 }
