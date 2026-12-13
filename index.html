@@ -148,20 +148,31 @@ $("vocabQuizBtn").onclick=()=>{
  practiceOrder=saved.map(w=>{const wrong=["дом","книга","собака","вода","счастливый","школа","друг"].filter(x=>x!==w.translation);const options=[w.translation,...wrong.slice(0,2)].sort(()=>Math.random()-.5);return ["Vocabulary review",`What does “${esc(w.word)}” mean?`,options,options.indexOf(w.translation),`“${esc(w.word)}” means “${esc(w.translation)}”.`]});
  practiceIndex=0;let q=practiceOrder[0];showExercise(q[0],q[1],q[2],q[3],q[4]);
 };
-const readingBank=[
- ["Reading · A1","<b>Read:</b> Emma has a small white cat. Every morning, she gives it food. What colour is Emma's cat?",["Black","White","Brown"],1,"The text says the cat is white."],
- ["Reading · A1","<b>Read:</b> Tom gets up at seven. He eats breakfast and walks to school. How does Tom go to school?",["By car","By bus","On foot"],2,"He walks to school."],
- ["Reading · A1","<b>Read:</b> Mia likes apples, but she doesn't like bananas. Which fruit does Mia like?",["Apples","Bananas","Oranges"],0,"Mia likes apples."],
- ["Reading · A1","<b>Read:</b> Ben has two sisters. They play board games on Friday evenings. When do they play?",["Monday mornings","Friday evenings","Sunday afternoons"],1,"They play on Friday evenings."]
-];
-const listeningBank=[
- ["Listening · A1","What does the speaker say? <button class='btn soft small' id='playCurrentAudio' type='button'>▶ Play phrase</button>",["Good morning! How are you today?","Good night! See you tomorrow!","Where is my school bag?"],0,"The speaker says: Good morning! How are you today.","Good morning! How are you today?"],
- ["Listening · A1","Listen and choose the meaning. <button class='btn soft small' id='playCurrentAudio' type='button'>▶ Play phrase</button>",["Я обычно пью чай утром.","Я никогда не пью чай.","Я готовлю ужин."],0,"Usually means обычно.","I usually drink tea in the morning."],
- ["Listening · A1","Listen and choose the meaning. <button class='btn soft small' id='playCurrentAudio' type='button'>▶ Play phrase</button>",["Моя сестра читает книгу.","Мой брат пишет письмо.","Моя мама готовит."],0,"My sister is reading a book.","My sister is reading a book."],
- ["Listening · A1","Listen and choose the meaning. <button class='btn soft small' id='playCurrentAudio' type='button'>▶ Play phrase</button>",["Они живут в большом доме.","Они идут в школу.","Они любят музыку."],0,"They live in a big house.","They live in a big house."]
-];
-$("readingBtn").onclick=()=>{practiceOrder=readingBank.slice().sort(()=>Math.random()-.5);practiceIndex=0;let q=practiceOrder[0];showExercise(q[0],q[1],q[2],q[3],q[4])};
-$("listeningBtn").onclick=()=>{practiceOrder=listeningBank.slice().sort(()=>Math.random()-.5);practiceIndex=0;let q=practiceOrder[0];showExercise(q[0],q[1],q[2],q[3],q[4]);};
+const readingBank=[];
+const readingNames=["Ella","Max","Ruby","Daniel","Grace","Henry","Chloe","Oscar","Ava","Ethan"];
+const readingPlaces=["a small village","a busy city","a quiet seaside town","a green neighbourhood","a mountain village"];
+const readingHobbies=["painting","cycling","reading comics","playing basketball","taking photos","gardening","learning languages","baking"];
+for(let i=0;i<80;i++){
+ const n=readingNames[i%10],pl=readingPlaces[(i*3)%5],h=readingHobbies[(i*5)%8],day=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][i%7],time=["in the morning","after lunch","in the evening","at weekends"][i%4];
+ const type=i%4;
+ const passage=type===0?n+" lives in "+pl+". Every "+day+", "+n+" spends time "+h+" "+time+".":type===1?n+" visits the local library "+time+". "+n+" usually borrows two books and reads at home.":type===2?n+" has a busy week. On "+day+", "+n+" meets a friend and they practise English together.":"It is "+day+". "+n+" is going to "+pl+" with a friend. They want to take photos and have a picnic."; 
+ const question=type===0?"What does "+n+" enjoy?":type===1?"Where does "+n+" go?":type===2?"What do they practise?":"What do they plan to do?";
+ const answer=type===0?h:type===1?"the local library":type===2?"English":"take photos and have a picnic";
+ const wrong=type===0?["cooking","swimming"]:type===1?["the cinema","the supermarket"]:type===2?["French","maths"]:["watch a film","visit a museum"];
+ const options=[answer,...wrong].sort(()=>Math.random()-.5);
+ readingBank.push(["Reading · A1–B1","<b>Read:</b> "+passage+"<br><br>"+question,options,options.indexOf(answer),"Find the key detail in the text: "+answer+"."]);
+}
+const listeningBank=[];
+const listenSubjects=["I","She","They","My brother","Our teacher","We","My best friend","The children","My parents","He"];
+const listenVerbs=["usually drink tea","are learning English","walk to school","play tennis","are cooking dinner","visit their grandparents","read a story","listen to music","work in a garden","watch a film"];
+const listenTimes=["every morning","right now","on Saturdays","after school","in the evening","at the weekend","twice a week","before breakfast"];
+for(let i=0;i<80;i++){
+ const phrase=listenSubjects[i%10]+" "+listenVerbs[(i*3)%10]+" "+listenTimes[(i*5)%8]+"."; 
+ const options=[phrase,"I never do that.","Where is the nearest shop?"].sort(()=>Math.random()-.5);
+ listeningBank.push(["Listening · A1–B1","Listen to the sentence and choose what you hear. <button class=btn id=playCurrentAudio type=button>▶ Play phrase</button>",options,options.indexOf(phrase),"Listen for the subject, action and time expression.",phrase]);
+}
+$("readingBtn").onclick=()=>{practiceOrder=readingBank.slice().sort(()=>Math.random()-.5).slice(0,20);practiceIndex=0;startCurrentPractice=()=>$("readingBtn").click();let q=practiceOrder[0];showExercise(q[0],q[1],q[2],q[3],q[4])};
+$("listeningBtn").onclick=()=>{practiceOrder=listeningBank.slice().sort(()=>Math.random()-.5).slice(0,20);practiceIndex=0;startCurrentPractice=()=>$("listeningBtn").click();let q=practiceOrder[0];showExercise(q[0],q[1],q[2],q[3],q[4]);};
 $("writingBtn").onclick=()=>{
  const prompts=["Write 2 sentences about yourself.","Describe your favourite food.","Write about what you do every morning."];
  let i=0;
