@@ -124,15 +124,51 @@ function showExercise(title,question,answers,correct,explain){
  const box=$("exercise");box.style.display="block";
  box.innerHTML='<div class="eyebrow">MINI EXERCISE</div><div class="row"><h2 style="margin-top:6px">'+title+'</h2><span class="tag">'+(practiceIndex+1)+' / '+practiceOrder.length+'</span></div><div class="progress" style="margin:10px 0 15px"><span style="width:'+(practiceIndex/practiceOrder.length*100)+'%"></span></div><p>'+question+'</p><div id="answers">'+answers.map((a,i)=>'<button class="choice" data-answer="'+i+'">'+a+'</button>').join("")+'</div><p id="feedback" class="notice" style="margin-top:10px;min-height:34px"></p><button class="btn" id="nextQuestion" disabled>Next →</button>';
  box.scrollIntoView({behavior:"smooth",block:"center"});
+ if(title.startsWith("Listening")){const play=$("playCurrentAudio");if(play)play.onclick=()=>{if("speechSynthesis"in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(practiceOrder[practiceIndex][5]||"");u.lang="en-US";u.rate=0.88;speechSynthesis.speak(u)}else alert("Speech is not available in this browser.")}}
  document.querySelectorAll("[data-answer]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-answer]").forEach(x=>x.disabled=true);let ok=+b.dataset.answer===correct;b.classList.add(ok?"correct":"wrong");if(ok)state.correct++;$("feedback").textContent=(ok?"Correct! ":"Not quite. ")+explain;state.emotion=ok?"proud":"supportive";$("nextQuestion").disabled=false;save()});
  $("nextQuestion").onclick=()=>{practiceIndex++;if(practiceIndex>=practiceOrder.length){box.innerHTML='<div class="eyebrow">SESSION COMPLETE</div><h2>Well done!</h2><p>You finished '+practiceOrder.length+' questions. Your results are saved.</p><button class="btn" id="restartQuestions">Practise again</button>';$("restartQuestions").onclick=()=>startGrammar()}else{let q=practiceOrder[practiceIndex];showExercise(q[0],q[1],q[2],q[3],q[4])}};
 }
 function startGrammar(){practiceOrder=practiceBank.slice().sort(()=>Math.random()-.5);practiceIndex=0;let q=practiceOrder[0];showExercise(q[0],q[1],q[2],q[3],q[4])}
 $("grammarBtn").onclick=()=>startGrammar();
-$("vocabQuizBtn").onclick=()=>{let w=state.words.find(x=>!x.reviewed)||state.words[0];if(!w){showExercise("Vocabulary","What does “apple” mean?",["Яблоко","Дом","Книга"],0,"Apple means яблоко.");return}showExercise("Vocabulary review",`What does “${esc(w.word)}” mean?`,[w.translation,"I don't know","Something else"],0,`Your saved translation is ${w.translation}.`);};
-$("readingBtn").onclick=()=>{let box=$("exercise");box.style.display="block";box.innerHTML='<div class="eyebrow">READING · A1</div><h2>A little story</h2><p>Emma has a small cat. The cat is white and very friendly. Every morning, Emma gives the cat some food. Then they play in the garden.</p><p><b>Question:</b> What colour is Emma’s cat?</p><button class="choice" data-read="0">Black</button><button class="choice" data-read="1">White</button><button class="choice" data-read="2">Brown</button><p id="readFeedback" class="notice"></p>';box.scrollIntoView({behavior:"smooth"});document.querySelectorAll("[data-read]").forEach(b=>b.onclick=()=>{$("readFeedback").textContent=+b.dataset.read===1?"Correct! The cat is white.":"Try again — look for the sentence describing the cat.";if(+b.dataset.read===1){state.correct++;save()}})};
-$("listeningBtn").onclick=()=>{let text="Good morning! How are you today?";let box=$("exercise");box.style.display="block";box.innerHTML=`<div class="eyebrow">LISTENING · DEMO</div><h2>Listen and understand</h2><button class="btn" id="playPhrase">▶ Play phrase</button><p style="margin-top:15px">What does the phrase mean?</p><button class="choice" data-listen="0">Доброе утро! Как ты сегодня?</button><button class="choice" data-listen="1">Спокойной ночи!</button><p id="listenFeedback" class="notice"></p>`;box.scrollIntoView({behavior:"smooth"});$("playPhrase").onclick=()=>{if("speechSynthesis"in window){let u=new SpeechSynthesisUtterance(text);u.lang="en-US";speechSynthesis.speak(u)}else alert("Speech synthesis is not available in this browser.")};document.querySelectorAll("[data-listen]").forEach(b=>b.onclick=()=>{$("listenFeedback").textContent=+b.dataset.listen===0?"Correct! Well done.":"Listen once more and try again.";if(+b.dataset.listen===0){state.correct++;save()}})};
-$("writingBtn").onclick=()=>{let box=$("exercise");box.style.display="block";box.innerHTML='<div class="eyebrow">WRITING · A1</div><h2>Write about yourself</h2><p class="muted">Write 2–3 sentences in English.</p><textarea id="writingText" class="field" rows="4" placeholder="My name is... I like..."></textarea><p class="notice">Write a few sentences. Mochi can give guided writing prompts here; detailed AI feedback is not connected.</p><button class="btn" id="saveWriting">Save practice</button><p id="writingFeedback" class="notice"></p>';box.scrollIntoView({behavior:"smooth"});$("saveWriting").onclick=()=>{$("writingFeedback").textContent="Your text is saved in this practice session. Great job!";state.emotion="proud";renderEmotionControls()}};
+$("vocabQuizBtn").onclick=()=>{
+ const saved=state.words.filter(w=>w.translation);
+ if(!saved.length){alert("Сначала добавь несколько слов в Vocabulary.");return}
+ practiceOrder=saved.map(w=>{const wrong=["дом","книга","собака","вода","счастливый","школа","друг"].filter(x=>x!==w.translation);const options=[w.translation,...wrong.slice(0,2)].sort(()=>Math.random()-.5);return ["Vocabulary review",`What does “${esc(w.word)}” mean?`,options,options.indexOf(w.translation),`“${esc(w.word)}” means “${esc(w.translation)}”.`]});
+ practiceIndex=0;let q=practiceOrder[0];showExercise(q[0],q[1],q[2],q[3],q[4]);
+};
+const readingBank=[
+ ["Reading · A1","<b>Read:</b> Emma has a small white cat. Every morning, she gives it food. What colour is Emma's cat?",["Black","White","Brown"],1,"The text says the cat is white."],
+ ["Reading · A1","<b>Read:</b> Tom gets up at seven. He eats breakfast and walks to school. How does Tom go to school?",["By car","By bus","On foot"],2,"He walks to school."],
+ ["Reading · A1","<b>Read:</b> Mia likes apples, but she doesn't like bananas. Which fruit does Mia like?",["Apples","Bananas","Oranges"],0,"Mia likes apples."],
+ ["Reading · A1","<b>Read:</b> Ben has two sisters. They play board games on Friday evenings. When do they play?",["Monday mornings","Friday evenings","Sunday afternoons"],1,"They play on Friday evenings."]
+];
+const listeningBank=[
+ ["Listening · A1","What does the speaker say? <button class='btn soft small' id='playCurrentAudio' type='button'>▶ Play phrase</button>",["Good morning! How are you today?","Good night! See you tomorrow!","Where is my school bag?"],0,"The speaker says: Good morning! How are you today.","Good morning! How are you today?"],
+ ["Listening · A1","Listen and choose the meaning. <button class='btn soft small' id='playCurrentAudio' type='button'>▶ Play phrase</button>",["Я обычно пью чай утром.","Я никогда не пью чай.","Я готовлю ужин."],0,"Usually means обычно.","I usually drink tea in the morning."],
+ ["Listening · A1","Listen and choose the meaning. <button class='btn soft small' id='playCurrentAudio' type='button'>▶ Play phrase</button>",["Моя сестра читает книгу.","Мой брат пишет письмо.","Моя мама готовит."],0,"My sister is reading a book.","My sister is reading a book."],
+ ["Listening · A1","Listen and choose the meaning. <button class='btn soft small' id='playCurrentAudio' type='button'>▶ Play phrase</button>",["Они живут в большом доме.","Они идут в школу.","Они любят музыку."],0,"They live in a big house.","They live in a big house."]
+];
+$("readingBtn").onclick=()=>{practiceOrder=readingBank.slice().sort(()=>Math.random()-.5);practiceIndex=0;let q=practiceOrder[0];showExercise(q[0],q[1],q[2],q[3],q[4])};
+$("listeningBtn").onclick=()=>{practiceOrder=listeningBank.slice().sort(()=>Math.random()-.5);practiceIndex=0;let q=practiceOrder[0];showExercise(q[0],q[1],q[2],q[3],q[4]);};
+$("writingBtn").onclick=()=>{
+ const prompts=["Write 2 sentences about yourself.","Describe your favourite food.","Write about what you do every morning."];
+ let i=0;
+ const draw=()=>{
+  const box=$("exercise");box.style.display="block";
+  box.innerHTML='<div class="eyebrow">WRITING · STEP '+(i+1)+' / '+prompts.length+'</div><div class="progress" style="margin:10px 0 15px"><span style="width:'+(i/prompts.length*100)+'%"></span></div><h2>'+prompts[i]+'</h2><textarea id="writingText" class="field" rows="4" placeholder="I am... I like..."></textarea><p class="notice">Write your answer in English. Your text will be saved on this device.</p><button class="btn" id="saveWriting">Save and continue →</button><p id="writingFeedback" class="notice"></p>';
+  box.scrollIntoView({behavior:"smooth",block:"center"});
+  $("saveWriting").onclick=()=>{
+   const value=$("writingText").value.trim();
+   if(value.length<8){$("writingFeedback").textContent="Write a little more before continuing.";return}
+   let logs=[];try{logs=JSON.parse(localStorage.getItem("wordifox-writing")||"[]")}catch(e){}
+   logs.push({prompt:prompts[i],text:value,date:Date.now()});localStorage.setItem("wordifox-writing",JSON.stringify(logs));
+   i++;
+   if(i>=prompts.length){state.correct++;save();box.innerHTML='<div class="eyebrow">SESSION COMPLETE</div><h2>Three writing prompts completed!</h2><p>Your answers are saved on this device.</p><button class="btn" id="againWriting">Practise again</button>';$("againWriting").onclick=()=>{$("writingBtn").click()};}
+   else draw();
+  };
+ };
+ draw();
+};
 function renderChat(){let box=$("chatBox");box.innerHTML=state.chat.map(m=>`<div class="bubble ${m.role==="user"?"me":""}">${esc(m.text)}</div>`).join("")||'<div class="bubble">Hi! I’m Mochi. Let’s practise English together!</div>';box.scrollTop=box.scrollHeight}
 function reply(text){
  const raw=String(text||"").trim(),t=raw.toLowerCase();
