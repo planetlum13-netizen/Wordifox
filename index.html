@@ -106,7 +106,7 @@ function renderWords(){let q=($("searchWords").value||"").toLowerCase();let arr=
  document.querySelectorAll("[data-review]").forEach(b=>b.onclick=()=>{let w=state.words.find(x=>x.id===b.dataset.review);if(w){w.reviewed=true;w.due=Date.now()+86400000;w.interval=1;save()}});document.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>{state.words=state.words.filter(x=>x.id!==b.dataset.delete);save()})}
 function renderTasks(){$("tasks").innerHTML=["Learn 5 new words","Practise one grammar topic","Read a short English text","Have a conversation with Mochi","Review your vocabulary"].map((t,i)=>`<label class="task"><input type="checkbox" data-task="${i}" ${state.tasks[i]?"checked":""}><span style="${state.tasks[i]?"text-decoration:line-through;color:#999":""}">${t}</span></label>`).join("");document.querySelectorAll("[data-task]").forEach(el=>el.addEventListener("change",()=>{state.tasks[+el.dataset.task]=el.checked;save()}));let n=state.tasks.filter(Boolean).length;$("planCount").textContent=`${n} of 5 completed`;$("planProgress").style.width=n*20+"%"}
 function render(){let n=state.words.length,rev=state.words.filter(w=>!w.reviewed).length;["helloName"].forEach(id=>$(id).textContent=state.name);$("topAvatar").textContent=state.name[0].toUpperCase();$("profileAvatar").textContent=state.name[0].toUpperCase();$("heroLevel").textContent=state.level+" · "+({A1:"Beginner",A2:"Elementary",B1:"Intermediate",B2:"Upper intermediate",C1:"Advanced",C2:"Proficient"}[state.level]);$("statWords").textContent=n;$("statReview").textContent=rev;$("statCorrect").textContent=state.correct;$("profileWords").textContent=n;$("profileCorrect").textContent=state.correct;$("goalLabel").textContent="0 / "+state.goal+" min";$("goalProgress").style.width="0%";$("heroCat").innerHTML=mascot("happy","cat");$("homePet").innerHTML=mascot("happy","cat");$("tutorPet").innerHTML=mascot(state.emotion,"cat");$("moodLabel").textContent="I’m ready to learn with you";$("nameInput").value=state.name;$("levelSelect").value=state.level;$("goalSelect").value=state.goal;renderTasks();renderWords();renderEmotionControls()}
-function renderEmotionControls(){$("emotionGrid").innerHTML="";$("formGrid").innerHTML="";}
+function renderEmotionControls(){}
 $("addWord").onclick=async()=>{let word=$("wordInput").value.trim(),translation=$("translationInput").value.trim();if(!word){alert("Enter an English word first.");return}if(state.words.some(w=>w.word.toLowerCase()===word.toLowerCase())){alert("This word is already in your dictionary.");return}let btn=$("addWord");btn.disabled=true;btn.textContent="Looking up…";let item={id:Date.now().toString(),word,translation,reviewed:false,due:Date.now(),interval:0};try{let d=await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(word));if(d.ok){let data=await d.json(),entry=data[0],meaning=entry.meanings?.[0];item.ipa=entry.phonetic||entry.phonetics?.find(x=>x.text)?.text||"";item.pos=meaning?.partOfSpeech||"";item.example=meaning?.definitions?.find(x=>x.example)?.example||"";if(!item.translation){let tr=await fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(word)+"&langpair=en|ru");if(tr.ok){let tj=await tr.json();item.translation=tj.responseData?.translatedText||""}}} }catch(e){console.warn("Dictionary lookup unavailable",e)}if(!item.translation)item.translation="Перевод можно добавить вручную";state.words.unshift(item);$("wordInput").value="";$("translationInput").value="";btn.disabled=false;btn.textContent="＋ Add to my words";save();if(!item.ipa&&!translation)alert("Слово сохранено, но словарь сейчас недоступен. Добавь перевод вручную при необходимости.")};
 $("searchWords").addEventListener("input",renderWords);
 const people=["Mia","Tom","Emma","Noah","Lily","Oliver","Sofia","Jack","Amelia","Leo"];
@@ -142,11 +142,26 @@ function showExercise(title,question,answers,correct,explain){
 }
 function startGrammar(){practiceOrder=largePracticeBank.slice().sort(()=>Math.random()-.5).slice(0,20);practiceIndex=0;startCurrentPractice=startGrammar;let q=practiceOrder[0];showExercise(q[0],q[1],q[2],q[3],q[4])}
 $("grammarBtn").onclick=()=>startGrammar();
+const vocabBase=[
+["apple","яблоко"],["book","книга"],["window","окно"],["chair","стул"],["water","вода"],["friend","друг"],["family","семья"],["school","школа"],["teacher","учитель"],["beautiful","красивый"],
+["happy","счастливый"],["quiet","тихий"],["quickly","быстро"],["always","всегда"],["sometimes","иногда"],["never","никогда"],["morning","утро"],["evening","вечер"],["weather","погода"],["journey","путешествие"],
+["important","важный"],["different","разный"],["together","вместе"],["remember","помнить"],["improve","улучшать"],["choose","выбирать"],["enough","достаточно"],["through","через"],["between","между"],["around","вокруг"],
+["answer","ответ"],["question","вопрос"],["thought","мысль"],["feeling","чувство"],["knowledge","знание"],["mistake","ошибка"],["future","будущее"],["history","история"],["science","наука"],["language","язык"],
+["careful","осторожный"],["healthy","здоровый"],["dangerous","опасный"],["excited","взволнованный"],["curious","любознательный"],["borrow","брать взаймы"],["arrive","прибывать"],["believe","верить"],["although","хотя"],["probably","вероятно"]
+];
 $("vocabQuizBtn").onclick=()=>{
- const saved=state.words.filter(w=>w.translation);
- if(!saved.length){alert("Сначала добавь несколько слов в Vocabulary.");return}
- practiceOrder=saved.map(w=>{const wrong=["дом","книга","собака","вода","счастливый","школа","друг"].filter(x=>x!==w.translation);const options=[w.translation,...wrong.slice(0,2)].sort(()=>Math.random()-.5);return ["Vocabulary review",`What does “${esc(w.word)}” mean?`,options,options.indexOf(w.translation),`“${esc(w.word)}” means “${esc(w.translation)}”.`]});
- practiceOrder=practiceOrder.sort(()=>Math.random()-.5).slice(0,Math.min(20,practiceOrder.length));practiceIndex=0;startCurrentPractice=()=>$("vocabQuizBtn").click();let q=practiceOrder[0];showExercise(q[0],q[1],q[2],q[3],q[4]);
+ const merged=[...vocabBase,...state.words.filter(w=>w.translation).map(w=>[w.word,w.translation])];
+ const all=[...new Map(merged.map(x=>[String(x[0]).toLowerCase(),x])).values()];
+ const bank=[];
+ all.forEach((w)=>{
+  const wrong=all.filter(x=>x[0]!==w[0]).sort(()=>Math.random()-.5).slice(0,2).map(x=>x[1]);
+  const opts=[w[1],...wrong].sort(()=>Math.random()-.5);
+  bank.push(["Vocabulary · EN → RU","What does “"+esc(w[0])+"” mean?",opts,opts.indexOf(w[1]),w[0]+" means “"+w[1]+"”."]);
+  const reverse=all.filter(x=>x[0]!==w[0]).sort(()=>Math.random()-.5).slice(0,2).map(x=>x[0]);
+  const opts2=[w[0],...reverse].sort(()=>Math.random()-.5);
+  bank.push(["Vocabulary · RU → EN","Choose the English word for “"+esc(w[1])+"”.",opts2,opts2.indexOf(w[0]),"“"+w[1]+"” is “"+w[0]+"”."]);
+ });
+ practiceOrder=bank.sort(()=>Math.random()-.5).slice(0,20);practiceIndex=0;startCurrentPractice=()=>$("vocabQuizBtn").click();let q=practiceOrder[0];showExercise(q[0],q[1],q[2],q[3],q[4]);
 };
 const readingBank=[];
 const readingNames=["Ella","Max","Ruby","Daniel","Grace","Henry","Chloe","Oscar","Ava","Ethan"];
