@@ -193,8 +193,9 @@ const listeningBank=[];
 const listenSubjects=["I","She","They","My brother","Our teacher","We","My best friend","The children","My parents","He"];
 const listenVerbs=["usually drink tea","are learning English","walk to school","play tennis","are cooking dinner","visit their grandparents","read a story","listen to music","work in a garden","watch a film"];
 const listenTimes=["every morning","right now","on Saturdays","after school","in the evening","at the weekend","twice a week","before breakfast"];
+const listenPairs=[["I","usually drink tea"],["She","is learning English"],["They","walk to school"],["My brother","plays tennis"],["Our teacher","is preparing a lesson"],["We","are cooking dinner"],["My best friend","reads a story"],["The children","listen to music"],["My parents","work in a garden"],["He","watches a film"],["I","practise new words"],["She","visits her grandmother"],["They","are planning a trip"],["My sister","draws in her notebook"],["Our neighbours","grow vegetables"],["We","study together"],["My cousin","takes photographs"],["The students","are doing a project"],["He","rides his bicycle"],["I","write in my diary"],["She","makes breakfast"],["They","play board games"],["My friends","are waiting for the bus"],["The dog","sleeps near the window"],["We","clean our classroom"]];
 for(let i=0;i<200;i++){
- const phrase=listenSubjects[i%10]+" "+listenVerbs[(i*3)%10]+" "+listenTimes[(i*5)%8]+" during lesson "+(i+1)+"."; 
+ const pair=listenPairs[i%listenPairs.length];const phrase=pair[0]+" "+pair[1]+" "+listenTimes[(i*5)%8]+".";
  const options=[phrase,"I never do that.","Where is the nearest shop?"].sort(()=>Math.random()-.5);
  listeningBank.push(["Listening · A1–B1","Listen to the sentence and choose what you hear. <button class=btn id=playCurrentAudio type=button>▶ Play phrase</button>",options,options.indexOf(phrase),"Listen for the subject, action and time expression.",phrase]);
 }
