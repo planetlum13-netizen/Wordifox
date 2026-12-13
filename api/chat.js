@@ -9,7 +9,7 @@ module.exports = async function handler(req, res) {
     const body = req.body || {};
     const message = String(body.message || "").trim().slice(0, 2000);
     const level = String(body.level || "A1").slice(0, 2);
-    if (!message) return res.status(400).json({ error: "Message is required" });
+    if (body.action !== "reviewWriting" && !message) return res.status(400).json({ error: "Message is required" });
     const allowed = ["A1", "A2", "B1", "B2", "C1", "C2"];
     const safeLevel = allowed.includes(level) ? level : "A1";
     const history = Array.isArray(body.history) ? body.history.slice(-10) : [];
