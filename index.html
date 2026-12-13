@@ -109,16 +109,28 @@ function render(){let n=state.words.length,rev=state.words.filter(w=>!w.reviewed
 function renderEmotionControls(){$("emotionGrid").innerHTML=emotions.map(e=>`<button class="emotion ${state.emotion===e[0]?"selected":""}" data-emotion="${e[0]}"><div style="font-size:19px">${e[2]}</div>${e[1]}</button>`).join("");$("formGrid").innerHTML=forms.map(f=>`<button class="emotion ${state.form===f[0]?"selected":""}" data-form="${f[0]}"><div style="font-size:19px">${f[2]}</div>${f[1]}</button>`).join("");document.querySelectorAll("[data-emotion]").forEach(b=>b.onclick=()=>{state.emotion=b.dataset.emotion;render()});document.querySelectorAll("[data-form]").forEach(b=>b.onclick=()=>{state.form=b.dataset.form;render()})}
 $("addWord").onclick=async()=>{let word=$("wordInput").value.trim(),translation=$("translationInput").value.trim();if(!word){alert("Enter an English word first.");return}if(state.words.some(w=>w.word.toLowerCase()===word.toLowerCase())){alert("This word is already in your dictionary.");return}let btn=$("addWord");btn.disabled=true;btn.textContent="Looking up…";let item={id:Date.now().toString(),word,translation,reviewed:false,due:Date.now(),interval:0};try{let d=await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(word));if(d.ok){let data=await d.json(),entry=data[0],meaning=entry.meanings?.[0];item.ipa=entry.phonetic||entry.phonetics?.find(x=>x.text)?.text||"";item.pos=meaning?.partOfSpeech||"";item.example=meaning?.definitions?.find(x=>x.example)?.example||"";if(!item.translation){let tr=await fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(word)+"&langpair=en|ru");if(tr.ok){let tj=await tr.json();item.translation=tj.responseData?.translatedText||""}}} }catch(e){console.warn("Dictionary lookup unavailable",e)}if(!item.translation)item.translation="Перевод можно добавить вручную";state.words.unshift(item);$("wordInput").value="";$("translationInput").value="";btn.disabled=false;btn.textContent="＋ Add to my words";save();if(!item.ipa&&!translation)alert("Слово сохранено, но словарь сейчас недоступен. Добавь перевод вручную при необходимости.")};
 $("searchWords").addEventListener("input",renderWords);
-const practiceBank=[
-["Present Simple","She ___ to school every day.",["go","goes","going"],1,"With he, she and it, add -s."],
-["Present Simple","They ___ football on Sundays.",["plays","play","playing"],1,"With they, use play."],
-["To be","I ___ a student.",["am","is","are"],0,"With I, use am."],
-["Articles","I have ___ apple.",["a","an","the"],1,"Use an before a vowel sound."],
-["Past Simple","Yesterday, we ___ a film.",["watch","watched","watches"],1,"A regular past verb often ends in -ed."],
-["Present Continuous","She is ___ now.",["read","reads","reading"],2,"After is, use verb-ing."],
-["Have / has","My brother ___ a dog.",["have","has","having"],1,"With he, she or it, use has."],
-["Prepositions","The book is ___ the table.",["on","at","to"],0,"On means on top of a surface."]
-];
+const people=["Mia","Tom","Emma","Noah","Lily","Oliver","Sofia","Jack","Amelia","Leo"];
+const things=["music","tennis","English","books","football","tea","films","art","science","games"];
+const places=["at home","in the park","at school","in the kitchen","near the station","in the garden","at the library","in town","at the café","by the river"];
+const verbs=[["play","plays"],["watch","watches"],["read","reads"],["study","studies"],["go","goes"],["cook","cooks"],["like","likes"],["visit","visits"],["write","writes"],["listen","listens"]];
+const generatedGrammar=[];
+for(let i=0;i<55;i++){
+ const p=people[i%10],thing=things[(i*3)%10],place=places[(i*7)%10],v=verbs[(i*7)%10];
+ generatedGrammar.push(
+ ["Present Simple",p+" ___ "+thing+" every day.",[v[0],v[1],v[0]+"ing"],1,"With he or she, use the -s form: "+v[1]+"."],
+ ["Present Simple","My friends ___ "+thing+" after school.",[v[1],"is "+v[0],v[0]],2,"With a plural subject, use the base verb."],
+ ["To be",p+" ___ "+(i%2?"very friendly":"at "+(i%3?"school":"home"))+".",["am","is","are"],1,"Use is with a singular name."],
+ ["Past Simple","Last weekend, "+p+" ___ "+thing+".",["enjoy","enjoyed","enjoys"],1,"A finished past action uses the past form."],
+ ["Present Continuous",p+" is ___ "+(i%2?"a story":"dinner")+" now.",["read","reads","reading"],2,"After is, use the -ing form."],
+ ["Prepositions","The lesson is "+place+".",["at","on","under"],0,"At is used for a particular place or point."],
+ ["Can / can’t",p+" ___ "+(i%2?"speak English":"swim")+".",["can","cans","is can"],0,"After can, use the base form of the verb."],
+ ["Articles","She bought ___ "+(["umbrella","orange","interesting book","old camera","egg"][i%5])+".",["a","an","the"],1,"Use an before a vowel sound."],
+ ["Comparatives","This exercise is ___ than the last one.",["easy","easier","easiest"],1,"Use the comparative form with than."],
+ ["Future with will","I think it ___ rain tomorrow.",["will","is","does"],0,"Use will to talk about a future prediction."]
+ );
+}
+const largePracticeBank=practiceBank.concat(generatedGrammar);
+let practiceIndex=0,practiceOrder=[],startCurrentPractice=()=>startGrammar();
 let practiceIndex=0,practiceOrder=[];
 function showExercise(title,question,answers,correct,explain){
  const box=$("exercise");box.style.display="block";
@@ -126,9 +138,9 @@ function showExercise(title,question,answers,correct,explain){
  box.scrollIntoView({behavior:"smooth",block:"center"});
  if(title.startsWith("Listening")){const play=$("playCurrentAudio");if(play)play.onclick=()=>{if("speechSynthesis"in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(practiceOrder[practiceIndex][5]||"");u.lang="en-US";u.rate=0.88;speechSynthesis.speak(u)}else alert("Speech is not available in this browser.")}}
  document.querySelectorAll("[data-answer]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-answer]").forEach(x=>x.disabled=true);let ok=+b.dataset.answer===correct;b.classList.add(ok?"correct":"wrong");if(ok)state.correct++;$("feedback").textContent=(ok?"Correct! ":"Not quite. ")+explain;state.emotion=ok?"proud":"supportive";$("nextQuestion").disabled=false;save()});
- $("nextQuestion").onclick=()=>{practiceIndex++;if(practiceIndex>=practiceOrder.length){box.innerHTML='<div class="eyebrow">SESSION COMPLETE</div><h2>Well done!</h2><p>You finished '+practiceOrder.length+' questions. Your results are saved.</p><button class="btn" id="restartQuestions">Practise again</button>';$("restartQuestions").onclick=()=>{practiceIndex=0;let q=practiceOrder[0];showExercise(q[0],q[1],q[2],q[3],q[4])}}else{let q=practiceOrder[practiceIndex];showExercise(q[0],q[1],q[2],q[3],q[4])}};
+ $("nextQuestion").onclick=()=>{practiceIndex++;if(practiceIndex>=practiceOrder.length){box.innerHTML='<div class="eyebrow">SESSION COMPLETE</div><h2>Well done!</h2><p>You finished '+practiceOrder.length+' questions. Your results are saved. More questions are waiting.</p><button class="btn" id="restartQuestions">New set of 20 →</button>';$("restartQuestions").onclick=()=>startCurrentPractice()}else{let q=practiceOrder[practiceIndex];showExercise(q[0],q[1],q[2],q[3],q[4])}};
 }
-function startGrammar(){practiceOrder=practiceBank.slice().sort(()=>Math.random()-.5);practiceIndex=0;let q=practiceOrder[0];showExercise(q[0],q[1],q[2],q[3],q[4])}
+function startGrammar(){practiceOrder=largePracticeBank.slice().sort(()=>Math.random()-.5).slice(0,20);practiceIndex=0;startCurrentPractice=startGrammar;let q=practiceOrder[0];showExercise(q[0],q[1],q[2],q[3],q[4])}
 $("grammarBtn").onclick=()=>startGrammar();
 $("vocabQuizBtn").onclick=()=>{
  const saved=state.words.filter(w=>w.translation);
