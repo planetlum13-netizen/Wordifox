@@ -1,9 +1,9 @@
 {
-  "name": "Wordify — English AI Academy",
-  "short_name": "Wordify",
+  "name": "Wordifox — English Learning",
+  "short_name": "Wordifox",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#faf8ff",
   "theme_color": "#f8f5ff",
-  "description": "Learn English with Mochi."
+  "description": "Learn English with Mochi, your little cat study buddy."
 }
