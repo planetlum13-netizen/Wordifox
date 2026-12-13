@@ -131,7 +131,6 @@ for(let i=0;i<55;i++){
 }
 const largePracticeBank=practiceBank.concat(generatedGrammar);
 let practiceIndex=0,practiceOrder=[],startCurrentPractice=()=>startGrammar();
-let practiceIndex=0,practiceOrder=[];
 function showExercise(title,question,answers,correct,explain){
  const box=$("exercise");box.style.display="block";
  box.innerHTML='<div class="eyebrow">MINI EXERCISE</div><div class="row"><h2 style="margin-top:6px">'+title+'</h2><span class="tag">'+(practiceIndex+1)+' / '+practiceOrder.length+'</span></div><div class="progress" style="margin:10px 0 15px"><span style="width:'+(practiceIndex/practiceOrder.length*100)+'%"></span></div><p>'+question+'</p><div id="answers">'+answers.map((a,i)=>'<button class="choice" data-answer="'+i+'">'+a+'</button>').join("")+'</div><p id="feedback" class="notice" style="margin-top:10px;min-height:34px"></p><button class="btn" id="nextQuestion" disabled>Next →</button>';
