@@ -122,7 +122,7 @@ for(let i=0;i<55;i++){
  ["To be",p+" ___ "+(i%2?"very friendly":"at "+(i%3?"school":"home"))+".",["am","is","are"],1,"Use is with a singular name."],
  ["Past Simple","Last weekend, "+p+" ___ "+thing+".",["enjoy","enjoyed","enjoys"],1,"A finished past action uses the past form."],
  ["Present Continuous",p+" is ___ "+(i%2?"a story":"dinner")+" now.",["read","reads","reading"],2,"After is, use the -ing form."],
- ["Prepositions","The lesson is "+place+".",["at","on","under"],0,"At is used for a particular place or point."],
+ ["Prepositions","We meet ___ 9 o’clock.",["at","on","under"],0,"Use at with exact clock times."],
  ["Can / can’t",p+" ___ "+(i%2?"speak English":"swim")+".",["can","cans","is can"],0,"After can, use the base form of the verb."],
  ["Articles","She bought ___ "+(["umbrella","orange","interesting book","old camera","egg"][i%5])+".",["a","an","the"],1,"Use an before a vowel sound."],
  ["Comparatives","This exercise is ___ than the last one.",["easy","easier","easiest"],1,"Use the comparative form with than."],
@@ -146,7 +146,7 @@ $("vocabQuizBtn").onclick=()=>{
  const saved=state.words.filter(w=>w.translation);
  if(!saved.length){alert("Сначала добавь несколько слов в Vocabulary.");return}
  practiceOrder=saved.map(w=>{const wrong=["дом","книга","собака","вода","счастливый","школа","друг"].filter(x=>x!==w.translation);const options=[w.translation,...wrong.slice(0,2)].sort(()=>Math.random()-.5);return ["Vocabulary review",`What does “${esc(w.word)}” mean?`,options,options.indexOf(w.translation),`“${esc(w.word)}” means “${esc(w.translation)}”.`]});
- practiceIndex=0;let q=practiceOrder[0];showExercise(q[0],q[1],q[2],q[3],q[4]);
+ practiceOrder=practiceOrder.sort(()=>Math.random()-.5).slice(0,Math.min(20,practiceOrder.length));practiceIndex=0;startCurrentPractice=()=>$("vocabQuizBtn").click();let q=practiceOrder[0];showExercise(q[0],q[1],q[2],q[3],q[4]);
 };
 const readingBank=[];
 const readingNames=["Ella","Max","Ruby","Daniel","Grace","Henry","Chloe","Oscar","Ava","Ethan"];
