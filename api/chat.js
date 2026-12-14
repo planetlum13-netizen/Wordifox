@@ -8,6 +8,7 @@ module.exports = async function handler(req, res) {
   try {
     const body = req.body || {};
     const message = String(body.message || "").trim().slice(0, 2000);
+    const image = body.image && typeof body.image.data === "string" ? body.image : null;
     if (image && (!/^data:image\/(jpeg|png|webp|gif);base64,/.test(image.data) || image.data.length > 7_000_000)) return res.status(400).json({ error: "Фото должно быть JPG, PNG, WEBP или GIF и меньше 5 МБ." });
     const level = String(body.level || "A1").slice(0, 2);
     if (body.action !== "reviewWriting" && !message) return res.status(400).json({ error: "Message is required" });
