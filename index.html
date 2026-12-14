@@ -54,6 +54,7 @@ let state;
 try{state={...defaults,...JSON.parse(localStorage.getItem("wordify-v1")||"{}")}}catch(e){state={...defaults}}
 state.name=typeof state.name==="string"&&state.name.trim()?state.name:"Student";
 state.words=Array.isArray(state.words)?state.words:[];
+state.selectedWordIds=Array.isArray(state.selectedWordIds)?state.selectedWordIds:[];state.folders=Array.isArray(state.folders)?state.folders:[];
 state.tasks=Array.isArray(state.tasks)?[0,1,2,3,4].map(i=>!!state.tasks[i]):[false,false,false,false,false];
 state.chat=Array.isArray(state.chat)?state.chat:[];
 state.correct=Number.isFinite(+state.correct)?+state.correct:0;
