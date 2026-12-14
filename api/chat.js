@@ -7,7 +7,7 @@ module.exports = async function handler(req, res) {
   }
   try {
     const body = req.body || {};
-    const message = String(body.message || "").trim().slice(0, 2000);
+    const message = String(body.message || "").trim().slice(0, 2000);\n    const image = body.image && typeof body.image.data === "string" ? body.image : null;\n    if (image && (!/^data:image\\/(jpeg|png|webp|gif);base64,/.test(image.data) || image.data.length > 7_000_000)) return res.status(400).json({ error: "Фото должно быть JPG, PNG, WEBP или GIF и меньше 5 МБ." });
     const level = String(body.level || "A1").slice(0, 2);
     if (body.action !== "reviewWriting" && !message) return res.status(400).json({ error: "Message is required" });
     const allowed = ["A1", "A2", "B1", "B2", "C1", "C2"];
@@ -24,13 +24,16 @@ module.exports = async function handler(req, res) {
       ];
     } else {
       messages = [
-        { role: "system", content: `You are Mochi, a kind, patient English tutor inside Wordifox. The learner's CEFR level is ${safeLevel}. Conversation topic: ${String(body.topic || "Free conversation").slice(0,100)}. Explain simply at this level. Support Russian when useful, gently correct mistakes, show a corrected version and a short reason, then ask one helpful follow-up question. For translations, distinguish the exact word and part of speech; translate English number words accurately (five = пять, 5), never return the source word as its own translation. If uncertain, say so instead of guessing. Keep replies concise, encouraging, and age-appropriate. Do not claim to be human. If asked for translations, provide them. For unsafe requests, follow safety rules.` },
+        { role: "system", content: `You are Fox, a kind, patient English tutor inside Wordifox. The learner's CEFR level is ${safeLevel}. Conversation topic: ${String(body.topic || "Free conversation").slice(0,100)}. The learner prefers Russian explanations. Explain grammar, mistakes, instructions and feedback in clear simple Russian; keep English for examples and practice. Gently correct mistakes, show the corrected English version and explain the rule in Russian, then ask one helpful follow-up question. For translations, distinguish the exact word and part of speech; translate English number words accurately (five = пять, 5), never return the source word as its own translation. If uncertain, say so instead of guessing. Keep replies concise, encouraging, and age-appropriate. Do not claim to be human. If asked for translations, provide them. For unsafe requests, follow safety rules.` },
         ...history.filter(x => x && ["user", "assistant"].includes(x.role) && typeof x.text === "string")
           .map(x => ({ role: x.role, content: x.text.slice(0, 2000) })),
       ];
-      if (!messages.some(x => x.role === "user" && x.content === message)) {
-        messages.push({ role: "user", content: message });
-      }
+      while (messages.length && messages[messages.length-1].role === "user" && messages[messages.length-1].content === message) messages.pop();
+      if (image) messages.push({ role: "user", content: [
+        { type: "text", text: message || "Пожалуйста, проанализируй изображение и объясни по-русски, что на нём." },
+        { type: "image_url", image_url: { url: image.data, detail: "high" } }
+      ]});
+      else messages.push({ role: "user", content: message });
     }
     const upstream = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
