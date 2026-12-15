@@ -136,7 +136,7 @@ function gameResult(){openActivity("Результат",'<div class="intro-art">
 let matchClock=null,matchStarted=0,matchElapsed=0,matchSelected=null,matchTiles=[],matchPairs=6,matchFound=0,matchMistakeLock=false,matchMetel=false;
 function matchRound(metel=false){
  clearInterval(matchClock);matchMetel=metel;matchPairs=Math.min(10,6+(Number(state.matchLevel)||0));matchFound=0;matchSelected=null;matchMistakeLock=false;matchStarted=0;matchElapsed=0;
- const all=bank().filter(w=>w.item).sort(()=>Math.random()-.5).slice(0,Math.min(matchPairs,bank().length));
+ const all=bank().sort(()=>Math.random()-.5).slice(0,Math.min(matchPairs,bank().length));
  if(all.length<2){toast("Добавь хотя бы два слова");return}
  matchPairs=all.length;const raw=all.map((w,i)=>[{id:i,side:"word",text:w.word},{id:i,side:"meaning",text:w.translation}]).flat().sort(()=>Math.random()-.5);
  matchTiles=raw.map((x,i)=>({...x,key:i,visible:true,matched:false}));
@@ -195,16 +195,35 @@ function askBlockForPieces(){
 }
 function drawBlocks(){
  const g=$("blockGrid");if(!g)return;
- g.innerHTML=blocks.flatMap((r,y)=>r.map((v,x)=>'<button class="block-cell '+(v?"filled b"+v:"")+'" data-cell="'+y+","+x+'">'+(typeof v==="string"?esc(v):"")+'</button>')).join("");
- g.querySelectorAll("[data-cell]").forEach(b=>b.onclick=()=>{if(!piece)return;const [y,x]=b.dataset.cell.split(",").map(Number);if(piece.some(([dx,dy])=>!blocks[y+dy]||x+dx<0||x+dx>=8||blocks[y+dy][x+dx]))return toast("Фигура сюда не помещается");
- const shape=piece.map(([dx,dy])=>[x+dx,y+dy]);shape.forEach(([xx,yy],i)=>blocks[yy][xx]=1+i%4);piece=null;
- let cleared=0;for(let i=0;i<8;i++){if(blocks[i].every(Boolean)){blocks.splice(i,1);blocks.unshift(Array(8).fill(0));cleared++;i--}if(blocks.every(row=>row[i])){blocks.forEach(row=>row[i]=0);cleared++}}
- if(cleared){game.score+=cleared*100;game.blockRows+=cleared;if(game.blockMode==="word"){const letters=(game.blockTarget?.word||"").toUpperCase().split("");$("blockHint").textContent="Собрано рядов: "+game.blockRows+". Следи за буквами: "+letters.join(" · ")}else $("blockHint").textContent="Проверяй соседние клетки на совпадение терминов и переводов."}
- $("blockScore").textContent=game.score+" очков";if(game.blockRows>=5){game.blockRows=0;toast("Новый уровень! Скорость +10%")}
- drawBlocks();askBlockForPieces();drawPieces();
- if(game.score>=500){state.snowflakes+=Math.floor(game.score/500);game.score%=500;save()}
+ g.innerHTML=blocks.flatMap((r,y)=>r.map((v,x)=>'<button class="block-cell '+(v?"filled":"")+'" data-cell="'+y+","+x+'">'+(typeof v==="string"?esc(v):"")+'</button>')).join("");
+ g.querySelectorAll("[data-cell]").forEach(b=>b.onclick=()=>{
+  if(!piece||!game.blockUnlocked)return;const [y,x]=b.dataset.cell.split(",").map(Number);
+  if(piece.some(([dx,dy])=>!blocks[y+dy]||x+dx<0||x+dx>=8||blocks[y+dy][x+dx]))return toast("Фигура сюда не помещается");
+  const shape=piece.map(([dx,dy])=>[x+dx,y+dy]);shape.forEach(([xx,yy])=>{
+   let value="▧";
+   if(game.blockMode==="word"){const word=(game.blockTarget?.word||"WORD").toUpperCase();value=word[game.blockLetterIndex%word.length];game.blockLetterIndex++}
+   else value=(shape.indexOf([xx,yy])%2===0)?(game.blockTarget?.word||"word"):(game.blockTarget?.translation||"meaning");
+   blocks[yy][xx]=value;
+  });
+  piece=null;game.blockUnlocked=false;let cleared=0;
+  for(let row=0;row<8;row++){
+   const line=blocks[row];
+   if(game.blockMode==="word"){
+    const target=(game.blockTarget?.word||"").toUpperCase();
+    const joined=line.map(v=>typeof v==="string"?v:"").join("");
+    if(target&&joined.includes(target)){blocks[row].fill(0);cleared++;game.score+=100}
+   }else{
+    for(let col=0;col<7;col++){if(line[col]&&(line[col]===game.blockTarget?.word||line[col]===game.blockTarget?.translation)&&line[col+1]&&(line[col]!==line[col+1])){line[col]=0;line[col+1]=0;cleared++;game.score+=150;col++}}
+   }
+   if(blocks[row].every(Boolean)){blocks[row].fill(0);cleared++;game.score+=game.blockMode==="word"?100:150}
+  }
+  for(let col=0;col<8;col++){const keep=[];for(let row=7;row>=0;row--)if(blocks[row][col])keep.push(blocks[row][col]);for(let row=7;row>=0;row--)blocks[row][col]=keep[7-row]||0}
+  if(cleared){game.blockRows+=cleared;$("blockHint").textContent=game.blockMode==="word"?"Слово собрано! +100":"Пара найдена! +150";if(game.blockRows>=5){game.blockRows=0;game.blockLevel=(game.blockLevel||1)+1;toast("Уровень "+game.blockLevel+"! Скорость +10%")}}
+  $("blockScore").textContent=game.score+" очков";drawBlocks();askBlockForPieces();drawPieces();
+  const earned=Math.floor(game.score/500);if(earned>(game.blockEarned||0)){state.snowflakes+=earned-(game.blockEarned||0);game.blockEarned=earned;save()}
  });
 }
+
 function drawPieces(){
  const el=$("pieces");if(!el)return;el.innerHTML="";if(!game.blockUnlocked){el.textContent="🔒 Сначала ответь на вопрос";return}
  const shapes=[[[0,0],[1,0],[2,0]],[[0,0],[0,1],[1,1]],[[0,0],[1,0],[0,1],[1,1]],[[0,0],[1,0]]];
