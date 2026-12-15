@@ -202,7 +202,7 @@ function drawBlocks(){
   const shape=piece.map(([dx,dy])=>[x+dx,y+dy]);shape.forEach(([xx,yy])=>{
    let value="▧";
    if(game.blockMode==="word"){const word=(game.blockTarget?.word||"WORD").toUpperCase();value=word[game.blockLetterIndex%word.length];game.blockLetterIndex++}
-   else value=(shape.indexOf([xx,yy])%2===0)?(game.blockTarget?.word||"word"):(game.blockTarget?.translation||"meaning");
+   else value=(i%2===0)?(game.blockTarget?.word||"word"):(game.blockTarget?.translation||"meaning");
    blocks[yy][xx]=value;
   });
   piece=null;game.blockUnlocked=false;let cleared=0;
