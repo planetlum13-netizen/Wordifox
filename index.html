@@ -106,7 +106,7 @@ async function lookupWord(word){
  let translation="",ipa="",pos="",example="";
  const local={"apple":"яблоко","blue":"синий; голубой","book":"книга","cat":"кошка","dog":"собака","run":"бегать","sit":"сидеть","eat":"есть","drink":"пить","beautiful":"красивый","house":"дом","school":"школа","happy":"счастливый","big":"большой","small":"маленький","go":"идти; ехать","make":"делать","read":"читать","write":"писать","speak":"говорить","listen":"слушать","play":"играть","sleep":"спать","jump":"прыгать","walk":"гулять; ходить","swim":"плавать","five":"пять","one":"один","two":"два","three":"три","four":"четыре","red":"красный","green":"зелёный","yellow":"жёлтый","snow":"снег","tree":"дерево","gift":"подарок","star":"звезда","light":"свет; лёгкий","bright":"яркий","cold":"холодный","warm":"тёплый"};
  translation=local[word.toLowerCase()]||"";
- try{const r=await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(word));if(r.ok){const d=(await r.json())[0],m=d.meanings?.[0];ipa=d.phonetic||d.phonetics?.find(x=>x.text)?.text||"";pos=m?.partOfSpeech||"";example=m?.definitions?.find(x=>x.example)?.example||"";if(!translation)translation=m?.definitions?.[0]?.definition||""}}catch(e){}
+ try{const r=await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(word));if(r.ok){const d=(await r.json())[0],m=d.meanings?.[0];ipa=d.phonetic||d.phonetics?.find(x=>x.text)?.text||"";pos=m?.partOfSpeech||"";example=m?.definitions?.find(x=>x.example)?.example||"";}}catch(e){}
  if(!local[word.toLowerCase()]){try{const r=await fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(word)+"&langpair=en|ru");if(r.ok){const translated=(await r.json()).responseData?.translatedText||"";if(translated&&!translated.toLowerCase().includes("invalid"))translation=translated}}catch(e){}}
  return {translation:translation||"Перевод уточнить",ipa,pos,example,image:"",imageVerified:false};
 }
@@ -145,7 +145,7 @@ function matchRound(metel=false){
  const grid=$("giftGrid");
  matchTiles.forEach(t=>{const b=document.createElement("button");b.className="gift-tile";b.dataset.tile=t.key;b.textContent=metel?"❄":t.text;b.onclick=()=>chooseGift(t.key,b);grid.appendChild(b)});
  $("matchGiveUp").onclick=()=>matchFinish(false,true);
- if(metel){$("matchStatus").textContent="Запоминай расположение коробок!";setTimeout(()=>{if(!$("giftGrid"))return;matchTiles.forEach(t=>{const el=grid.querySelector("[data-tile='"+t.key+"']");if(el&&!t.matched)el.textContent="❄"});$("matchStatus").textContent="Метель началась — открывай пары наугад."},3000)}
+ if(metel){matchMistakeLock=true;$("matchStatus").textContent="Запоминай расположение коробок!";setTimeout(()=>{if(!$("giftGrid"))return;matchTiles.forEach(t=>{const el=grid.querySelector("[data-tile='"+t.key+"']");if(el&&!t.matched)el.textContent="❄"});matchMistakeLock=false;$("matchStatus").textContent="Метель началась — открывай пары наугад."},3000)}
 }
 function chooseGift(key,b){
  const t=matchTiles.find(x=>x.key===key);if(!t||t.matched||matchMistakeLock)return;
@@ -229,7 +229,7 @@ const crystalBackgrounds=[{id:"cave",name:"Пещера",price:0,icon:"🧊",cls
 function crystalRound(){
  crystals=Array.from({length:7},()=>Array.from({length:7},()=>Math.floor(Math.random()*6)));
  crystalNumbers=Array.from({length:7},()=>Array.from({length:7},()=>Math.random()<.14?1+Math.floor(Math.random()*3):0));
- crystalSelected=null;crystalMoves=0;game.crystalLives=3;game.crystalScore=0;game.crystalCombo=1;game.crystalCleared=0;game.crystalGoldReady=true;game.crystalGold=null;game.crystalEarned=0;
+ crystalSelected=null;crystalMoves=0;game.crystalLives=3;game.crystalScore=0;game.crystalCombo=1;game.crystalCleared=0;game.crystalGoldReady=true;game.crystalGold=null;game.crystalEarned=0;game.crystalRecordAtStart=Number(state.crystalRecord)||0;
  const bg=crystalBackgrounds.find(x=>x.id===state.crystalBackground)||crystalBackgrounds[0];
  openActivity("Кристаллы · "+bg.name,'<div class="crystal-scene '+bg.cls+'" id="crystalScene"><div class="row"><b>💎 Кристаллы</b><button class="option-card" id="crystalShopOpen">⚙ Фон</button></div><div class="game-topline"><span id="crystalLives">❤️ ❤️ ❤️</span><span class="tag" id="crystalScore">0 очков</span><span class="tag">❄ '+state.snowflakes+'</span></div><div class="row"><label class="field-label" style="flex:1;color:white">Комбинация<select class="field" id="crystalMatch"><option value="3">От 3 в ряд</option><option value="4">От 4 в ряд</option><option value="5">От 5 в ряд</option></select></label><span id="crystalLevel">Уровень 1</span></div><div class="crystal-grid" id="crystalGrid"></div><div id="crystalStatus" class="game-note">Меняй соседние кристаллы местами. Числа дают вопросы.</div><div id="crystalQuestions"></div><button class="btn ghost start-wide" id="crystalExit">Выйти</button></div>');
  $("crystalShopOpen").onclick=showCrystalShop;$("crystalExit").onclick=()=>{clearInterval(game.crystalGoldTimer);closeActivity();navigate("games")};drawCrystals();
@@ -261,7 +261,7 @@ function tapCrystal(y,x){
  if(questions)crystalBonus(Math.min(5,questions));
  if(game.crystalGoldReady){game.crystalGoldReady=false;setTimeout(()=>{if(!$("crystalGrid"))return;const cell=crystals[3][3];crystals[3][3]=6;crystalNumbers[3][3]=0;drawCrystals();$("crystalStatus").textContent="Золотой кристалл! Найди его и ответь на два вопроса.";},1800)}
  drawCrystals();const gained=Math.floor(game.crystalScore/500);if(gained>game.crystalEarned){state.snowflakes+=gained-game.crystalEarned;game.crystalEarned=gained;save()}
- if(game.crystalScore>=(state.crystalRecord||0)){state.crystalRecord=game.crystalScore;save()}
+ 
 }
 
 function crystalBonus(n){
@@ -276,7 +276,7 @@ function crystalGoldChallenge(){
  function next(){if(seconds<=0)return;const q=makeQuestion();const box=$("crystalQuestions");box.innerHTML='<div class="panel stack"><b>✨ Золотой кристалл · осталось '+remaining+' ответа</b><h3>'+esc(q.word)+'</h3><div class="answers" id="goldAnswers"></div></div>';q.opts.forEach(a=>{const b=document.createElement("button");b.className="answer";b.textContent=a;b.onclick=()=>{if(seconds<=0)return;if(a===q.answer){remaining--;state.correct++;if(!remaining){clearInterval(game.crystalGoldTimer);box.innerHTML="";status.textContent="Буст активирован! Кристаллы замедлены.";game.crystalBoostUntil=Date.now()+10000;game.crystalScore+=100;save();return}box.innerHTML="";next()}else{game.crystalCombo=1;status.textContent="Неверно. Буст не получен.";box.innerHTML="";clearInterval(game.crystalGoldTimer)}save()};box.querySelector("#goldAnswers").appendChild(b)})}
  next();
 }
-function crystalFinish(){const gained=Math.floor(game.crystalScore/500);if(game.crystalScore>(state.crystalRecord||0)){state.crystalRecord=game.crystalScore;state.snowflakes+=10;toast("Новый рекорд! +10 ❄")}save();openActivity("Кристаллы · Результат",'<div class="match-scene match-win"><div class="gold-time">'+game.crystalScore+'</div><h2>Раунд завершён</h2><p>Рекорд: '+state.crystalRecord+'</p><p>Заработано снежинок: '+gained+'</p><button class="btn gold start-wide" id="crystalAgain">Ещё раз</button><button class="btn soft start-wide" id="crystalFunds">Фоны</button><button class="btn ghost start-wide" id="crystalOut">Выйти</button></div>');$("crystalAgain").onclick=crystalRound;$("crystalFunds").onclick=showCrystalShop;$("crystalOut").onclick=()=>{closeActivity();navigate("games")}}
+function crystalFinish(){const gained=Math.floor(game.crystalScore/500);if(game.crystalScore>game.crystalRecordAtStart){state.crystalRecord=game.crystalScore;state.snowflakes+=10;toast("Новый рекорд! +10 ❄")}save();openActivity("Кристаллы · Результат",'<div class="match-scene match-win"><div class="gold-time">'+game.crystalScore+'</div><h2>Раунд завершён</h2><p>Рекорд: '+state.crystalRecord+'</p><p>Заработано снежинок: '+gained+'</p><button class="btn gold start-wide" id="crystalAgain">Ещё раз</button><button class="btn soft start-wide" id="crystalFunds">Фоны</button><button class="btn ghost start-wide" id="crystalOut">Выйти</button></div>');$("crystalAgain").onclick=crystalRound;$("crystalFunds").onclick=showCrystalShop;$("crystalOut").onclick=()=>{closeActivity();navigate("games")}}
 
 function renderProgress(){$("learnedCount").textContent=masteredCount();$("scoreCount").textContent=state.correct;$("progressWords").textContent=state.words.length;$("progressMastered").textContent=masteredCount();$("progressCorrect").textContent=state.correct;$("progressFolders").textContent=folderNames().length;const due=state.words.filter(w=>(w.due||0)<=Date.now());$("dueWords").innerHTML=due.length?due.slice(0,10).map(wordRow).join(""):'<p class="muted">Пока нет слов для повторения.</p>'}
 function render(){renderCards();renderProgress();$("levelBadge").textContent=state.level;if($("wallet"))$("wallet").textContent="❄ "+state.snowflakes}
