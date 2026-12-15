@@ -210,8 +210,6 @@ function drawPieces(){
  $("blockLeft").onclick=()=>toast("Выбери другую клетку для размещения фигуры.");$("blockRight").onclick=()=>toast("Выбери другую клетку для размещения фигуры.");
 }
 
-function drawBlocks(){const g=$("blockGrid");if(!g)return;g.innerHTML=blocks.flatMap((r,y)=>r.map((v,x)=>'<button class="block-cell '+(v?"filled":"")+'" data-cell="'+y+","+x+'"></button>')).join("");g.querySelectorAll("[data-cell]").forEach(b=>b.onclick=()=>{if(!piece)return;const [y,x]=b.dataset.cell.split(",").map(Number);if(piece.some(([dx,dy])=>!blocks[y+dy]||blocks[y+dy][x+dx]))return toast("Фигура сюда не помещается");piece.forEach(([dx,dy],i)=>blocks[y+dy][x+dx]=1+i%3);piece=null;let clear=0;for(let i=0;i<8;i++){if(blocks[i].every(Boolean)){blocks[i].fill(0);clear++}if(blocks.every(row=>row[i])){blocks.forEach(row=>row[i]=0);clear++}}game.score+=clear*10;$("blockScore").textContent=game.score+" очков";drawBlocks();$("pieces").innerHTML="";blockQ=makeQuestion();$("qAudio")?.remove();const qa=$("activityBody");const old=qa.querySelector(".question-card");if(old)old.outerHTML=questionUI(blockQ,"НОВЫЙ ВОПРОС — ПОЛУЧИ СЛЕДУЮЩУЮ ФИГУРУ");$("qAudio").onclick=()=>speak(blockQ.word);answerButtons(blockQ,(a,ans)=>{if(a===blockQ.answer){ans.classList.add("good");state.correct++;piece=[[0,0],[1,0],[2,0]];drawPieces();$("blockHint").textContent="Фигуры открыты. Размести блок."}else ans.classList.add("bad");save()})})}
-function drawPieces(){const el=$("pieces");el.innerHTML="";const shapes=[[[0,0],[1,0],[2,0]],[[0,0],[0,1],[1,1]],[[0,0],[1,0],[0,1],[1,1]]];shapes.forEach((shape,i)=>{const b=document.createElement("button");b.className="piece";b.textContent=["▰ Линия","◩ Угол","▦ Квадрат"][i];b.onclick=()=>{piece=shape;$("blockHint").textContent="Теперь нажми на клетку поля."};el.appendChild(b)})}
 function blastRound(){
  const q=makeQuestion(),answers=[q.answer];
  while(answers.length<6){const item=bank()[Math.floor(Math.random()*bank().length)];const x=item?.translation;if(x&&!answers.includes(x))answers.push(x)}
@@ -244,7 +242,7 @@ function applyCrystalLocation(){const name=$("crystalPlace").value;if(name.inclu
 
 function tapCrystal(y,x){
  if($("crystalQuestions")?.querySelector("button"))return;
- if(!crystalSelected){crystalSelected=[y,x];drawCrystals();return}
+ if(crystals[y][x]===6){crystals[y][x]=Math.floor(Math.random()*6);drawCrystals();crystalGoldChallenge();return}if(!crystalSelected){crystalSelected=[y,x];drawCrystals();return}
  const [sy,sx]=crystalSelected;crystalSelected=null;
  if(Math.abs(sy-y)+Math.abs(sx-x)!==1){drawCrystals();return}
  const swap=(a,b)=>{const t=crystals[a[0]][a[1]];crystals[a[0]][a[1]]=crystals[b[0]][b[1]];crystals[b[0]][b[1]]=t;const n=crystalNumbers[a[0]][a[1]];crystalNumbers[a[0]][a[1]]=crystalNumbers[b[0]][b[1]];crystalNumbers[b[0]][b[1]]=n};
@@ -267,6 +265,13 @@ function crystalBonus(n){
  let left=n;const box=$("crystalQuestions");if(!box)return;box.innerHTML="";
  function ask(){const q=makeQuestion();box.innerHTML='<div class="panel stack"><b>❄ Английский бонус · '+(n-left+1)+'/'+n+'</b><h3>'+esc(q.word)+'</h3><div class="answers" id="crystalAnswer"></div></div>';q.opts.forEach(a=>{const b=document.createElement("button");b.className="answer";b.textContent=a;b.onclick=()=>{box.innerHTML="";if(a===q.answer){state.correct++;game.crystalScore+=50;$("crystalScore").textContent=game.crystalScore+" очков";$("crystalStatus").textContent="Верно! +50 очков";}else{game.crystalLives--;game.crystalCombo=1;$("crystalLives").textContent="❤️ ".repeat(game.crystalLives)+"🖤 ".repeat(3-game.crystalLives);$("crystalStatus").textContent="Ответ: "+q.answer}save();left--;if(game.crystalLives<=0){crystalFinish();return}if(left>0)setTimeout(ask,300)};box.querySelector("#crystalAnswer").appendChild(b)})}
  ask();
+}
+function crystalGoldChallenge(){
+ let remaining=2,seconds=5;const status=$("crystalStatus");if(!status)return;
+ clearInterval(game.crystalGoldTimer);status.textContent="Золотой буст! Ответь на 2 вопроса за 5 секунд.";
+ game.crystalGoldTimer=setInterval(()=>{seconds-=.1;status.textContent="Золотой буст · "+Math.max(0,seconds).toFixed(1)+" с";if(seconds<=0){clearInterval(game.crystalGoldTimer);status.textContent="Время вышло. Попробуй поймать следующий бонус."}},100);
+ function next(){if(seconds<=0)return;const q=makeQuestion();const box=$("crystalQuestions");box.innerHTML='<div class="panel stack"><b>✨ Золотой кристалл · осталось '+remaining+' ответа</b><h3>'+esc(q.word)+'</h3><div class="answers" id="goldAnswers"></div></div>';q.opts.forEach(a=>{const b=document.createElement("button");b.className="answer";b.textContent=a;b.onclick=()=>{if(seconds<=0)return;if(a===q.answer){remaining--;state.correct++;if(!remaining){clearInterval(game.crystalGoldTimer);box.innerHTML="";status.textContent="Буст активирован! Кристаллы замедлены.";game.crystalBoostUntil=Date.now()+10000;game.crystalScore+=100;save();return}box.innerHTML="";next()}else{game.crystalCombo=1;status.textContent="Неверно. Буст не получен.";box.innerHTML="";clearInterval(game.crystalGoldTimer)}save()};box.querySelector("#goldAnswers").appendChild(b)})}
+ next();
 }
 function crystalFinish(){const gained=Math.floor(game.crystalScore/500);if(game.crystalScore>(state.crystalRecord||0)){state.crystalRecord=game.crystalScore;state.snowflakes+=10;toast("Новый рекорд! +10 ❄")}save();openActivity("Кристаллы · Результат",'<div class="match-scene match-win"><div class="gold-time">'+game.crystalScore+'</div><h2>Раунд завершён</h2><p>Рекорд: '+state.crystalRecord+'</p><p>Заработано снежинок: '+gained+'</p><button class="btn gold start-wide" id="crystalAgain">Ещё раз</button><button class="btn soft start-wide" id="crystalFunds">Фоны</button><button class="btn ghost start-wide" id="crystalOut">Выйти</button></div>');$("crystalAgain").onclick=crystalRound;$("crystalFunds").onclick=showCrystalShop;$("crystalOut").onclick=()=>{closeActivity();navigate("games")}}
 
