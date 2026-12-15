@@ -273,22 +273,22 @@ function gravityRound(){
  const written=$("gravityWritten");[q.answer,...answers.filter(x=>x!==q.answer)].sort(()=>Math.random()-.5).forEach(a=>{const b=document.createElement("button");b.className="answer";b.textContent=a;b.onclick=()=>shoot(a,p.querySelectorAll(".planet")[answers.indexOf(a)]);written.appendChild(b)});
  function shoot(answer,el){if(chosen||!el||el.disabled)return;if(answer===q.answer){chosen=true;el.classList.add("hit");game.score++;game.round++;state.correct++;$("gravityScore").textContent=game.score;$("gravityStatus").textContent="Попадание! +1 балл.";save();setTimeout(()=>{if(game.round>=game.questions)gameResult();else gravityRound()},850)}else{el.disabled=true;el.classList.add("miss");$("gravityStatus").textContent="Промах! Планета исчезла. Осталось "+p.querySelectorAll(".planet:not(:disabled)").length+" планет.";if(p.querySelectorAll(".planet:not(:disabled)").length===1){const last=[...p.querySelectorAll(".planet")].find(x=>!x.disabled);last.classList.add("last-planet");$("gravityStatus").textContent="Осталась последняя планета — правильный ответ. Выбери её!"}}}
 }
-let blastClock=null,blastBombClock=null,blastTiles=[],blastFirst=null,blastPairs=0,blastLives=3,blastTime=90,blastCombo=0,blastSpawned=0,blastScore=0;
+let blastClock=null,blastBombClock=null,blastBombTick=null,blastTiles=[],blastFirst=null,blastPairs=0,blastLives=3,blastTime=90,blastCombo=0,blastSpawned=0,blastScore=0;
 function blastRound(){
- clearInterval(blastClock);clearInterval(blastBombClock);blastPairs=0;blastLives=3;blastTime=90;blastCombo=0;blastSpawned=0;blastScore=0;blastFirst=null;
+ clearInterval(blastClock);clearInterval(blastBombClock);clearInterval(blastBombTick);blastPairs=0;blastLives=3;blastTime=90;blastCombo=0;blastSpawned=0;blastScore=0;blastFirst=null;
  blastTiles=[];const initial=bank().slice().sort(()=>Math.random()-.5).slice(0,8);
  initial.forEach((w,i)=>{blastTiles.push({id:"w"+i,pair:i,text:w.word,side:"word"},{id:"m"+i,pair:i,text:w.translation,side:"meaning"})});
  blastTiles.sort(()=>Math.random()-.5);
  openActivity("Blast · Новогодний раунд",'<div class="blast-scene"><div class="row"><span class="tag">⭐ <b id="blastScore">0</b></span><span class="tag">🍬 <b id="blastLives">❤️ ❤️ ❤️</b></span><span class="tag">⏱ <b id="blastTime">90</b></span></div><div class="row"><span>Пары: <b id="blastPairs">0 / 10</b></span><span id="blastCombo">Комбо ×1</span></div><div class="candy-grid" id="blastGrid"></div><p class="game-note" id="blastStatus">Найди пары: английское слово и перевод. У тебя 90 секунд!</p></div>');
  drawBlastTiles();blastClock=setInterval(()=>{blastTime--;if($("blastTime"))$("blastTime").textContent=blastTime;if(blastTime<=0)blastFinish(false)},1000);
- blastBombClock=setInterval(()=>{if(blastPairs>=10||blastLives<=0)return;const empty=blastTiles.findIndex(t=>t.bomb);if(empty<0){const idx=Math.floor(Math.random()*blastTiles.length);blastTiles[idx]={id:"bomb"+Date.now(),bomb:true,text:"🎉",pair:-1};blastSpawned++;drawBlastTiles();let sec=8;const tick=setInterval(()=>{sec--;if($("blastStatus"))$("blastStatus").textContent="Хлопушка взорвётся через "+sec+" с!";if(sec<=0){clearInterval(tick);const j=blastTiles.findIndex(t=>t.bomb);if(j>=0){blastLives--;blastTiles.splice(j,1);for(let n=0;n<4;n++){const item=bank()[Math.floor(Math.random()*bank().length)];blastTiles.push({id:"new"+Date.now()+n,pair:blastSpawned*10+n,text:item.word,side:"word"},{id:"newm"+Date.now()+n,pair:blastSpawned*10+n,text:item.translation,side:"meaning"})}if($("blastLives"))$("blastLives").textContent="❤️ ".repeat(blastLives)+"🖤 ".repeat(3-blastLives);drawBlastTiles();if(blastLives<=0)blastFinish(false)}}},1000)}},20000);
+ blastBombClock=setInterval(()=>{if(blastPairs>=10||blastLives<=0)return;const empty=blastTiles.findIndex(t=>t.bomb);if(empty<0){const idx=Math.floor(Math.random()*blastTiles.length);blastTiles[idx]={id:"bomb"+Date.now(),bomb:true,text:"🎉",pair:-1};blastSpawned++;drawBlastTiles();let sec=8;blastBombTick=setInterval(()=>{sec--;if($("blastStatus"))$("blastStatus").textContent="Хлопушка взорвётся через "+sec+" с!";if(sec<=0){clearInterval(blastBombTick);const j=blastTiles.findIndex(t=>t.bomb);if(j>=0){blastLives--;blastTiles.splice(j,Math.min(4,blastTiles.length-j));for(let n=0;n<2;n++){const item=bank()[Math.floor(Math.random()*bank().length)],pid="new"+Date.now()+n;blastTiles.push({id:pid,pair:pid,text:item.word,side:"word"},{id:pid+"m",pair:pid,text:item.translation,side:"meaning"})}if($("blastLives"))$("blastLives").textContent="❤️ ".repeat(blastLives)+"🖤 ".repeat(3-blastLives);drawBlastTiles();if(blastLives<=0)blastFinish(false)}}},1000)}},20000);
 }
 function drawBlastTiles(){
  const grid=$("blastGrid");if(!grid)return;grid.innerHTML="";
  blastTiles.forEach(t=>{const b=document.createElement("button");b.className="candy-tile "+(t.bomb?"bomb-tile":"")+(t.side==="word"?" word-candy":" meaning-candy");b.textContent=t.text;b.onclick=()=>tapBlastTile(t.id,b);grid.appendChild(b)});
 }
 function tapBlastTile(id,b){
- const t=blastTiles.find(x=>x.id===id);if(!t)return;if(t.bomb){b.classList.add("bomb-tile");$("blastStatus").textContent="Найди хлопушку-пару до взрыва!";return}
+ const t=blastTiles.find(x=>x.id===id);if(!t)return;if(t.bomb){clearInterval(blastBombTick);blastTiles=blastTiles.filter(x=>x.id!==t.id);blastScore+=100;$("blastScore").textContent=blastScore;$("blastStatus").textContent="Хлопушка обезврежена! +100";drawBlastTiles();return}
  if(!blastFirst){blastFirst=t;b.classList.add("selected");return}
  if(blastFirst.id===t.id)return;
  if(blastFirst.pair===t.pair&&blastFirst.side!==t.side){
@@ -302,7 +302,7 @@ function tapBlastTile(id,b){
  }
 }
 function blastFinish(win){
- clearInterval(blastClock);clearInterval(blastBombClock);const gained=Math.floor(blastScore/500);state.snowflakes+=gained;const record=Number(state.blastRecord)||0,isRecord=blastScore>record;if(isRecord){state.blastRecord=blastScore;state.snowflakes+=10}save();
+ clearInterval(blastClock);clearInterval(blastBombClock);clearInterval(blastBombTick);const gained=Math.floor(blastScore/500);state.snowflakes+=gained;const record=Number(state.blastRecord)||0,isRecord=blastScore>record;if(isRecord){state.blastRecord=blastScore;state.snowflakes+=10}save();
  openActivity("Blast · Результат",'<div class="match-scene match-win"><div style="font-size:58px">🎁</div><div class="gold-time">'+blastScore+'</div><h2>'+(win?"Победа!":"Раунд завершён")+'</h2><p>Рекорд: '+state.blastRecord+'</p>'+(isRecord?'<div class="match-record">НОВЫЙ РЕКОРД! +10 ❄</div>':'')+'<p>Собрано пар: '+blastPairs+' / 10</p><p>Заработано: '+(gained+(isRecord?10:0))+' ❄</p><button class="btn gold start-wide" id="blastAgain">Ещё раз</button><button class="btn ghost start-wide" id="blastExit">Выйти</button></div>');
  $("blastAgain").onclick=blastRound;$("blastExit").onclick=()=>{closeActivity();navigate("games")};
 }
