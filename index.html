@@ -133,7 +133,7 @@ function matchRound(metel=false){
  const grid=$("giftGrid");
  matchTiles.forEach(t=>{const b=document.createElement("button");b.className="gift-tile";b.dataset.tile=t.key;b.textContent=metel?"❄":t.text;b.onclick=()=>chooseGift(t.key,b);grid.appendChild(b)});
  $("matchGiveUp").onclick=()=>matchFinish(false,true);
- if(metel){$("matchStatus").textContent="Запоминай!";setTimeout(()=>{if(!$("giftGrid"))return;matchTiles.forEach(t=>{const b=grid.querySelector('[data-tile="'+t.key+'"]');if(b)b.textContent="❄"});$("matchStatus").textContent="Теперь найди все пары."},3000)}
+ if(metel){$("matchStatus").textContent="Запоминай расположение коробок!";setTimeout(()=>{if(!$("giftGrid"))return;matchTiles.forEach(t=>{const el=grid.querySelector("[data-tile='"+t.key+"']");if(el&&!t.matched)el.textContent="❄"});$("matchStatus").textContent="Метель началась — открывай пары наугад."},3000)}
 }
 function chooseGift(key,b){
  const t=matchTiles.find(x=>x.key===key);if(!t||t.matched||matchMistakeLock)return;
