@@ -184,12 +184,12 @@ function blockRound(){
 }
 function startBlocksMode(mode){
  game.blockMode=mode;blocks=Array.from({length:8},()=>Array(8).fill(0));piece=null;game.blockTarget=bank()[Math.floor(Math.random()*bank().length)]?.item||null;game.blockRows=0;game.blockLetterIndex=0;game.blockUnlocked=false;
- openActivity("Блоки · "+(mode==="word"?"Слово":"Пары"),'<div class="game-topline"><span>🌲 ЗИМНИЙ ЛЕС</span><span class="tag" id="blockScore">0 очков</span></div><div class="panel block-target"><b>Цель: '+(mode==="word"?"слово":"пара")+'</b><p id="blockTarget">'+esc(mode==="word"?(game.blockTarget?.word||""):((game.blockTarget?.word||"")+" — "+(game.blockTarget?.translation||"")))+'</p><button class="audio" id="blockAudio">🔊</button></div><div id="blockQuestionPanel"></div><div class="block-grid" id="blockGrid"></div><div class="pieces" id="pieces"></div><div class="block-controls"><button class="round-control" id="blockLeft">←</button><button class="round-control" id="blockRotate">↻</button><button class="round-control" id="blockRight">→</button></div><p class="muted" id="blockHint">Ответь на вопрос, чтобы получить фигуры.</p>');
+ openActivity("Блоки · "+(mode==="word"?"Слово":"Пары"),'<div class="game-topline"><span>🌲 ЗИМНИЙ ЛЕС</span><span class="tag" id="blockScore">0 очков</span></div><div class="panel block-target"><b>Цель: '+(mode==="word"?"слово":"пара")+'</b><p id="blockTarget">'+esc(mode==="word"?(game.blockTarget?.word||""):((game.blockTarget?.word||"")+" — "+(game.blockTarget?.translation||"")))+'</p><button class="audio" id="blockAudio">🔊</button></div><div id="blockQuestionPanel"></div><div id="gameAnswers" class="answers"></div><div class="block-grid" id="blockGrid"></div><div class="pieces" id="pieces"></div><div class="block-controls"><button class="round-control" id="blockLeft">←</button><button class="round-control" id="blockRotate">↻</button><button class="round-control" id="blockRight">→</button></div><p class="muted" id="blockHint">Ответь на вопрос, чтобы получить фигуры.</p>');
  $("blockAudio").onclick=()=>speak(game.blockTarget?.word||"");drawBlocks();askBlockForPieces();
 }
 function askBlockForPieces(){
  game.blockUnlocked=false;piece=null;const q=makeQuestion();game.blockQuestion=q;
- const el=$("blockQuestionPanel");if(!el)return;el.innerHTML=questionUI(q,"ОТВЕТЬ ПРАВИЛЬНО, ЧТОБЫ ПОЛУЧИТЬ БЛОКИ")+'<div id="blockAnswers" class="answers"></div>';
+ const el=$("blockQuestionPanel");if(!el)return;el.innerHTML=questionUI(q,"ОТВЕТЬ ПРАВИЛЬНО, ЧТОБЫ ПОЛУЧИТЬ БЛОКИ");
  $("qAudio").onclick=()=>speak(q.word);
  answerButtons(q,(a,b)=>{if(a===q.answer){b.classList.add("good");game.blockUnlocked=true;game.score+=10;$("blockScore").textContent=game.score+" очков";$("blockHint").textContent="Фигуры открыты. Размести фигуру на поле.";drawPieces()}else{b.classList.add("bad");$("blockHint").textContent="Не получилось. Попробуй ещё раз."}});
 }
