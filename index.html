@@ -130,6 +130,37 @@ async function lookupWord(word){
 async function addWords(words,folder){let added=0;for(const raw of words){const word=raw.trim().toLowerCase();if(!/^[a-z][a-z'-]{1,30}$/.test(word)||state.words.some(w=>w.word.toLowerCase()===word))continue;const data=await lookupWord(word);state.words.push({id:Date.now().toString()+Math.random().toString(16).slice(2),word,...data,folder:folder||"",group:folder||"General",mastery:0,due:Date.now(),starred:false});added++}save();return added}
 function openAddWord(){openActivity("Добавить слова",'<h1>Новая карточка</h1><p class="lead">Добавь слово вручную или распознай целую страницу с фотографии.</p><div class="panel stack"><label class="field-label">Английское слово<input id="newWord" class="field" placeholder="Например, beautiful"></label><label class="field-label">Папка<select id="newWordFolder" class="field">'+folderNames().map(f=>'<option>'+esc(f)+'</option>').join("")+'</select></label><button class="btn" id="saveNewWord">Добавить слово и перевод</button><div class="divider"></div><h3>Добавить по фотографии</h3><input class="field" id="wordPhoto" type="file" accept="image/*"><p class="muted" style="font-size:12px">Можно выбрать фотографию из галереи или сделать новую. Проверь распознанные слова перед добавлением.</p><button class="btn soft" id="scanPhoto">Распознать слова</button><div id="photoResult"></div></div>');$("saveNewWord").onclick=async()=>{const w=$("newWord").value.trim();if(!w)return toast("Введи английское слово");$("saveNewWord").disabled=true;$("saveNewWord").textContent="Подбираю перевод…";const n=await addWords([w],$("newWordFolder").value);closeActivity();toast(n?"Слово добавлено":"Такое слово уже есть")};$("scanPhoto").onclick=scanPhoto}
 async function scanPhoto(){const file=$("wordPhoto").files[0],out=$("photoResult");if(!file)return toast("Сначала выбери фотографию");out.textContent="Распознаю текст на фотографии…";try{if(!window.Tesseract){await new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)})}const res=await Tesseract.recognize(file,"eng"),words=[...new Set((res.data.text.match(/[A-Za-z][A-Za-z'-]{1,}/g)||[]).map(x=>x.toLowerCase()))].filter(w=>!["the","and","for","with","from","this","that","have","your","you","are","was","were","has","had","not","but","can","will","what","when","where","which","who","how","into","about","there","their","they","then"].includes(w));if(!words.length){out.textContent="Не удалось найти слова. Попробуй более чёткое фото.";return}out.innerHTML='<p><b>Проверь слова:</b></p><div class="stack" id="recognized">'+words.slice(0,80).map(w=>'<label class="row"><span><input type="checkbox" checked value="'+esc(w)+'"> '+esc(w)+'</span></label>').join("")+'</div><label class="field-label">Папка<select class="field" id="photoFolder">'+folderNames().map(f=>'<option>'+esc(f)+'</option>').join("")+'</select></label><button class="btn start-wide" id="saveRecognized">Добавить выбранные слова</button>';$("saveRecognized").onclick=async()=>{const chosen=[...document.querySelectorAll("#recognized input:checked")].map(x=>x.value);$("saveRecognized").disabled=true;$("saveRecognized").textContent="Добавляю слова и переводы…";const n=await addWords(chosen,$("photoFolder").value);closeActivity();toast("Добавлено слов: "+n)}}catch(e){out.textContent="Не получилось распознать фото. Проверь соединение и попробуй снова."}}
+function wordVisual(w,large=false){
+ const word=String(w?.word||"").trim().toLowerCase();
+ const translation=String(w?.translation||"").toLowerCase();
+ const colors={blue:"#4d83df",red:"#e05252",green:"#48a66a",yellow:"#f0c84b",black:"#343434",white:"#f5f5f5",purple:"#9665c8",pink:"#e98db6",orange:"#ed963e",brown:"#916343",gray:"#9299a3"};
+ const digits={"zero":"0","one":"1","two":"2","three":"3","four":"4","five":"5","six":"6","seven":"7","eight":"8","nine":"9","ten":"10"};
+ const pictures=[
+  [/^(apple|fruit|orange|banana|grape|strawberry|lemon|watermelon)/,"🍎"],
+  [/^(book|notebook|paper|pen|pencil)/,"📚"],
+  [/^(cat|kitten)/,"🐱"],[/^(dog|puppy)/,"🐶"],[/^(bird)/,"🐦"],
+  [/^(house|home|room)/,"🏠"],[/^(school|teacher|student)/,"🏫"],
+  [/^(tree|forest|leaf|flower)/,"🌳"],[/^(snow|snowflake|winter|cold)/,"❄️"],
+  [/^(gift|present)/,"🎁"],[/^(car|bus|train|plane)/,"🚗"],
+  [/^(run|running|jog)/,"🏃"],[/^(swim|swimming)/,"🏊"],[/^(eat|eating)/,"🍽️"],
+  [/^(drink|drinking)/,"🥤"],[/^(read|reading)/,"📖"],[/^(write|writing)/,"✍️"],
+  [/^(sleep|sleeping)/,"😴"],[/^(jump|jumping)/,"🦘"],[/^(walk|walking)/,"🚶"],
+  [/^(speak|talk|say)/,"💬"],[/^(listen|hearing)/,"👂"],[/^(play|playing)/,"🎮"],
+  [/^(sun|sunny)/,"☀️"],[/^(moon)/,"🌙"],[/^(star)/,"⭐"],
+  [/^(water|river|sea)/,"💧"],[/^(fire)/,"🔥"],[/^(mountain)/,"⛰️"],
+  [/^(friend|people|person)/,"🧑"],[/^(happy|happiness)/,"😊"]
+ ];
+ const color=colors[word];
+ const number=digits[word]||(/^\\d+$/.test(word)?word:"");
+ const match=pictures.find(([re])=>re.test(word));
+ const emoji=match?.[1]||"";
+ const size=large?100:56;
+ if(w?.image)return '<img class="flash-photo" src="'+esc(w.image)+'" alt="'+esc(word)+'" style="'+(large?"width:120px;height:120px":"width:56px;height:56px")+'">';
+ if(color)return '<div class="word-visual number-visual" style="width:'+size+'px;height:'+size+'px;background:'+color+';color:#fff"><span>'+esc(word)+'</span></div>';
+ if(number)return '<div class="word-visual number-visual" style="width:'+size+'px;height:'+size+'px"><b>'+esc(number)+'</b></div>';
+ if(emoji)return '<div class="word-visual emoji-visual" style="width:'+size+'px;height:'+size+'px">'+emoji+'</div>';
+ return '<div class="word-visual" style="width:'+size+'px;height:'+size+'px"><span>'+esc(word.slice(0,1).toUpperCase()||"?")+'</span></div>';
+}
 function renderCards(){const folders=$("folderList");folders.innerHTML=folderNames().map(f=>{const count=state.words.filter(w=>(w.folder||w.group)===f).length,meta=builtFolders.find(x=>x[0]===f);return '<button class="folder" data-folder="'+esc(f)+'"><span class="folder-icon">'+(meta?meta[2]:"📁")+'</span><span class="folder-info"><b>'+esc(f)+'</b><small>'+count+' слов · открыть папку</small></span><b>›</b></button>'}).join("");$("folderCount").textContent=folderNames().length;$("allWordCount").textContent=state.words.length;const q=$("wordSearch").value.toLowerCase();const arr=state.words.filter(w=>(w.word+" "+w.translation).toLowerCase().includes(q));$("allWords").innerHTML=arr.length?arr.slice(0,30).map(w=>wordRow(w)).join(""):'<p class="muted">Пока нет слов. Добавь первое слово или загрузи фото страницы.</p>'}
 function wordRow(w){return '<div class="word-row">'+wordVisual(w)+'<div class="word-main"><b>'+esc(w.word)+'</b><small>'+esc(w.translation||"Перевод уточнить")+'</small></div><button class="iconbtn" data-word="'+esc(w.id)+'">›</button></div>'}
 function openFolder(name){const arr=state.words.filter(w=>(w.folder||w.group)===name);openActivity(name,'<div class="eyebrow">WORD COLLECTION</div><h1>'+esc(name)+'</h1><p class="lead">'+arr.length+' слов в папке</p><div class="row"><button class="btn" id="studyFolder">Учить папку</button><button class="btn soft" id="addToFolder">＋ Добавить</button></div><div class="panel" id="folderWords" style="margin-top:14px">'+(arr.length?arr.map(w=>wordRow(w)).join(""):'<p class="muted">В этой папке пока нет слов.</p>')+'</div>');$("studyFolder").onclick=()=>startFlashcards(arr);$("addToFolder").onclick=()=>{openAddWord();$("newWordFolder").value=name}}
