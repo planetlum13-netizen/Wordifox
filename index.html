@@ -224,6 +224,12 @@ function drawBlocks(){
  });
 }
 
+function blockFinish(){
+ const record=Number(state.blockRecord)||0,isRecord=game.score>record;if(isRecord){state.blockRecord=game.score;state.snowflakes+=10}
+ const earned=Math.floor(game.score/500);save();
+ openActivity("Блоки · Игра окончена",'<div class="match-scene match-win"><div style="font-size:58px">🎄</div><div class="gold-time">'+game.score+'</div><h2>Игра окончена</h2><p>Рекорд: '+state.blockRecord+'</p>'+(isRecord?'<div class="match-record">НОВЫЙ РЕКОРД! +10 ❄</div>':'')+'<p>Заработано: '+earned+' ❄</p><button class="btn gold start-wide" id="blockAgain">Ещё раз</button><button class="btn ghost start-wide" id="blockOut">Выйти</button></div>');
+ $("blockAgain").onclick=()=>blockRound();$("blockOut").onclick=()=>{closeActivity();navigate("games")};
+}
 function drawPieces(){
  const el=$("pieces");if(!el)return;el.innerHTML="";if(!game.blockUnlocked){el.textContent="🔒 Сначала ответь на вопрос";return}
  const shapes=[[[0,0],[1,0],[2,0]],[[0,0],[0,1],[1,1]],[[0,0],[1,0],[0,1],[1,1]],[[0,0],[1,0]]];
