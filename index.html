@@ -448,7 +448,7 @@ function blastEnableShipControl(){
  const key=e=>{if(!document.querySelector(".blast-game")){window.removeEventListener("keydown",key);return}const k=e.key;if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(k))return;e.preventDefault();const step=20;if(k==="ArrowLeft")dx-=step;if(k==="ArrowRight")dx+=step;if(k==="ArrowUp")dy-=step;if(k==="ArrowDown")dy+=step;const r=game.getBoundingClientRect(),sr=ship.getBoundingClientRect();dx=Math.max(-sr.left+r.left,Math.min(r.right-sr.right,dx));dy=Math.max(-sr.top+r.top,Math.min(r.bottom-sr.bottom,dy));ship.style.transform="translate("+dx+"px,"+dy+"px)"};
  window.addEventListener("keydown",key);
 }
-function blastHit(a,b){if(blastPaused||blastEnded)return;if(a.bonus){blastBoostUntil=Date.now()+10000;blastAsteroids=blastAsteroids.filter(x=>x!==a);$("blastStatus").textContent="Усиление ×2 на 10 секунд!";blastHud();blastDraw()}else if(a.correct){b.classList.add("blast-hit");const ship=document.querySelector(".blast-player-ship");if(ship){ship.classList.remove("blast-firing");void ship.offsetWidth;ship.classList.add("blast-firing");setTimeout(()=>ship.classList.remove("blast-firing"),650)}setTimeout(blastCorrect,520)}else{b.classList.add("blast-miss");blastWrong();setTimeout(()=>b.classList.remove("blast-miss"),350)}}
+function blastHit(a,b){if(blastPaused||blastEnded)return;if(a.bonus){blastBoostUntil=Date.now()+10000;blastAsteroids=blastAsteroids.filter(x=>x!==a);$("blastStatus").textContent="Усиление ×2 на 10 секунд!";blastHud();blastDraw()}else if(a.correct){b.classList.add("blast-hit");const ship=document.querySelector(".blast-player-ship");if(ship){const sr=ship.getBoundingClientRect(),ar=b.getBoundingClientRect();const angle=Math.atan2((ar.top+ar.height/2)-(sr.top+sr.height/2),(ar.left+ar.width/2)-(sr.left+sr.width/2))*180/Math.PI+90;ship.style.setProperty("--shot-angle",angle+"deg");ship.classList.remove("blast-firing");void ship.offsetWidth;ship.classList.add("blast-firing");setTimeout(()=>{ship.classList.remove("blast-firing");ship.style.removeProperty("--shot-angle")},650)}setTimeout(blastCorrect,520)}else{b.classList.add("blast-miss");blastWrong();setTimeout(()=>b.classList.remove("blast-miss"),350)}}
 function blastCorrect(){blastStreak++;let points=Math.round(5*(1+Math.min(blastStreak,4)*.2));if(Date.now()<blastBoostUntil)points*=2;blastScore+=points;blastLevelScore+=points;state.correct=(Number(state.correct)||0)+1;const w=blastQuestion.item;if(w){w.mastery=Math.min(5,(Number(w.mastery)||0)+1);if(w.mastery>=5&&!w.snowflakeAwarded){w.snowflakeAwarded=true;state.snowflakes++;toast("Слово выучено полностью! +1 ❄")}}save();blastSound("hit");$("blastStatus").textContent="Попадание! +"+points+" очков";const target=50+(blastLevel-1)*25;if(blastLevelScore>=target){blastLevelScore-=target;blastLevel++;$("blastStatus").textContent="Уровень пройден! Новый уровень: "+blastLevel}blastNext();blastHud();blastDraw();if($("blastInput"))$("blastInput").value=""}
 function blastWrong(){blastScore=Math.max(0,blastScore-2);blastStreak=0;blastSound("wrong");$("blastStatus").textContent="Промах! −2 очка. Серия сброшена.";blastHud()}
 function blastCheckTyped(){const v=$("blastInput").value.trim().toLowerCase(),a=String(blastQuestion.answer).trim().toLowerCase();if(v===a)blastCorrect();else{blastWrong();$("blastInput").value=""}}
@@ -1366,5 +1366,24 @@ h2{margin:0 0 9px}
  .blast-bottom-actions{gap:4px!important}
  .blast-bottom-actions .blast-head-icon{width:28px!important;height:28px!important}
  .blast-field .blast-asteroid{width:clamp(88px,25vw,112px)!important;height:clamp(82px,23vw,106px)!important}
+}
+
+/* Blast final compact layout, directional firing and contour-only hit feedback */
+.blast-field{flex:0 0 auto!important;height:clamp(235px,38vh,330px)!important;min-height:235px!important;max-height:330px!important;margin:3px auto!important}
+.blast-field .blast-asteroid{width:clamp(62px,18vw,88px)!important;height:clamp(58px,17vw,84px)!important}
+.blast-game-bottom{grid-template-columns:minmax(0,1fr) 64px!important;align-items:center!important}
+.blast-player-ship{width:64px!important;height:46px!important;align-self:center!important;justify-self:end!important}
+.blast-player-ship .blast-ship-svg{transform:rotate(var(--shot-angle,0deg));transform-origin:50% 50%;transition:transform .18s ease-out}
+.blast-player-ship.blast-firing .blast-ship-svg{filter:drop-shadow(0 0 8px #8deaff)}
+.blast-player-ship.blast-firing:before{left:50%;top:-8px;transform:translateX(-50%) rotate(var(--shot-angle,0deg));transform-origin:50% 100%}
+.blast-asteroid.blast-hit{background:transparent!important;box-shadow:none!important;filter:none!important}
+.blast-asteroid.blast-hit .asteroid-art{filter:drop-shadow(0 0 5px #55ff91) drop-shadow(0 0 11px #35ed7b)!important}
+.blast-asteroid.blast-hit .asteroid-art polygon{stroke:#62ff9c!important;stroke-width:5!important;stroke-opacity:1!important;fill:#4da9ee!important;fill-opacity:.48!important}
+.blast-asteroid.blast-hit .blast-asteroid-label{background:rgba(7,42,83,.52)!important;border-color:rgba(166,224,255,.55)!important}
+@media(max-width:500px){
+ .blast-field{height:clamp(225px,35vh,285px)!important;min-height:225px!important}
+ .blast-field .blast-asteroid{width:clamp(58px,17vw,76px)!important;height:clamp(54px,16vw,72px)!important}
+ .blast-game-bottom{grid-template-columns:minmax(0,1fr) 58px!important}
+ .blast-player-ship{width:58px!important;height:42px!important}
 }
 </style></body></html>
