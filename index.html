@@ -164,7 +164,7 @@ function wordVisual(w,large=false){
  const match=pictures.find(([re])=>re.test(word));
  const emoji=match?.[1]||"";
  const size=large?100:56;
- if(w?.image)return '<img class="flash-photo" src="'+esc(w.image)+'" alt="'+esc(word)+'" style="'+(large?"width:120px;height:120px":"width:56px;height:56px")+'">';
+ // Непроверенные сохранённые изображения не показываем.
  if(color)return '<div class="word-visual number-visual" style="width:'+size+'px;height:'+size+'px;background:'+color+';color:#fff"><span>'+esc(word)+'</span></div>';
  if(number)return '<div class="word-visual number-visual" style="width:'+size+'px;height:'+size+'px"><b>'+esc(number)+'</b></div>';
  if(emoji)return '<div class="word-visual emoji-visual" style="width:'+size+'px;height:'+size+'px">'+emoji+'</div>';
@@ -814,10 +814,10 @@ window.startWordifoxStudy=function(folder,words){
   left.filter(w=>!batch.includes(w)).sort((a,b)=>(s.streak.get(a.id)||0)-(s.streak.get(b.id)||0)).forEach(w=>{if(batch.length<7)batch.push(w)});
   s.batch=batch;s.index=0;s.requeued=new Set();batch.forEach(w=>s.seen.add(w.id));question();
  }
- function mode(w){if(s.round===1)return "choice";if(s.round===2)return "en";if(s.round%3===0)return w.image?"picture":"ru";return s.round%2===0?"ru":"en"}
+ function mode(w){if(s.round===1)return "choice";if(s.round===2)return "en";if(s.round%3===0)return "picture";return s.round%2===0?"ru":"en"}
  function question(){
   const w=s.batch[s.index];if(!w){round();return}const m=mode(w);
-  const prompt=m==="choice"||m==="ru"?'<div class="study-prompt-word">'+safe(w.word)+'</div>':m==="en"?'<div class="study-prompt-word">'+safe(w.translation)+'</div>':(w.image?'<img class="study-image" src="'+safe(w.image)+'">':wordVisual(w,true));
+  const prompt=m==="choice"||m==="ru"?'<div class="study-prompt-word">'+safe(w.word)+'</div>':m==="en"?'<div class="study-prompt-word">'+safe(w.translation)+'</div>':wordVisual(w,true);
   let controls="";
   if(m==="choice"){const opts=[w.translation,...s.words.filter(x=>x!==w&&x.translation).map(x=>x.translation).sort(()=>Math.random()-.5)];controls='<div class="study-answers">'+[...new Set(opts)].slice(0,4).sort(()=>Math.random()-.5).map(x=>'<button class="study-answer" data-pick="'+safe(x)+'">'+safe(x)+'</button>').join("")+'</div>'}
   else controls='<form id="studyForm" class="study-input-row"><input class="field" id="studyValue" autocomplete="off" placeholder="'+(m==="en"?"Введите английское слово":"Введите перевод")+'"><button class="study-send">➜</button></form><button class="study-hint" id="studyHint">Подсказка: первая буква</button>';
