@@ -835,9 +835,16 @@ window.startWordifoxStudy=function(folder,words){
   const ok=result===true,near=!!(result&&result.near);
   if(ok){s.answered++;s.correct++;s.correctUnique.add(w.id);s.errors.delete(w.id);s.streak.set(w.id,(s.streak.get(w.id)||0)+1);w.mastery=Math.min(5,(Number(w.mastery)||0)+1);state.correct=(Number(state.correct)||0)+1;if(w.mastery>=5&&!w.snowflakeAwarded){w.snowflakeAwarded=true;state.snowflakes++;toast("Слово выучено полностью! +1 ❄")}}
   else{s.errors.set(w.id,(s.errors.get(w.id)||0)+1);s.streak.set(w.id,0);if(!s.requeued.has(w.id)){s.batch.push(w);s.requeued.add(w.id)}}
-  save();openActivity("Проверка ответа",'<div class="study-screen study-feedback"><div class="study-feedback-icon">'+(ok?"✓":"↻")+'</div><h1>'+(ok?"Верно!":near?"Почти!":"Не совсем")+'</h1><p class="lead">'+(ok?"Отлично! Следующий вопрос уже готовится.":near?"Очень близко — слово будет повторено в конце.":"Ответ не засчитан. Это слово встретится ещё раз в конце.")+'</p>'+(near?'<p class="study-near">Почти: «'+safe(w.translation)+'»</p>':"")+'<div class="study-correction"><small>ПРАВИЛЬНЫЙ ОТВЕТ</small><b>'+safe(w.word)+' — '+safe(w.translation)+'</b></div>'+(ok?"":'<button class="btn start-wide" id="studyNext">Продолжить →</button>')+'</div>');
-  const advance=()=>{s.index++;s.index>=s.batch.length?round():question()};
-  if(ok)setTimeout(advance,550);else $("studyNext").onclick=()=>setTimeout(advance,350);
+  save();
+  const screen=document.querySelector(".study-screen");if(!screen)return;
+  screen.querySelectorAll(".study-answer,#studyValue,.study-send,#studyHint").forEach(x=>{x.disabled=true});
+  const panel=document.createElement("div");panel.className="study-feedback-bottom "+(ok?"is-correct":"is-wrong");
+  panel.innerHTML=ok
+   ? '<div class="study-feedback-bottom-title">✓ Верно</div>'
+   : '<div class="study-feedback-bottom-title">✕ Неправильно</div><div class="study-feedback-bottom-answer">Правильный ответ: <b>'+safe(w.word)+' — '+safe(w.translation)+'</b></div><button class="btn start-wide" id="studyNext">Продолжить</button>';
+  screen.appendChild(panel);
+  const advance=()=>{if(!s)return;s.index++;s.index>=s.batch.length?round():question()};
+  if(ok)setTimeout(advance,450);else $("studyNext").onclick=()=>setTimeout(advance,150);
  }
  function round(){
   s.batch.forEach(w=>{if((s.streak.get(w.id)||0)>=3)s.done.add(w.id)});
