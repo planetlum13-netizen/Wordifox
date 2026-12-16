@@ -755,4 +755,86 @@ const style=document.createElement("style");style.textContent='.study-goal-overl
 window.startWordifoxStudy=begin;
 openFolder=function(name){const arr=state.words.filter(w=>(w.folder||w.group)===name);openActivity(name,'<div class="eyebrow">WORD COLLECTION</div><h1>'+safe(name)+'</h1><p class="lead">'+arr.length+' слов в наборе</p><div class="row"><button class="btn" id="studyFolder">Заучивать</button><button class="btn soft" id="addToFolder">＋ Добавить</button></div><div class="panel" style="margin-top:14px">'+(arr.length?arr.map(w=>wordRow(w)).join(""):'<p class="muted">В этой папке пока нет слов.</p>')+'</div>');el("studyFolder").onclick=()=>begin(name,arr);el("addToFolder").onclick=()=>{openAddWord();el("newWordFolder").value=name}};
 const oldLaunch=launchGame;launchGame=function(){if(game.mode==="study"){begin("Все слова",state.words.slice());return}oldLaunch()};
+})();
+(function(){
+let activeWords=null,activeFolder="",allGames=[["cards","Карточки","🎴"],["study","Заучивание","📖"],["writing","Письмо","✍️"],["spelling","Правописание","🔤"],["quiz","Тест","📝"],["match","Подбор","🎁"],["gravity","Гравитация","🚀"],["crystals","Кристаллы","💎"],["blast","Blast","🍬"],["blocks","Блоки","🧊"]];
+const $=id=>document.getElementById(id),norm=x=>String(x??"").toLowerCase().trim().replace(/[.,!?;:()[\]{}"']/g,"").replace(/\s+/g," "),safe=x=>esc(x);
+const baseBank=bank;
+bank=function(){const src=Array.isArray(activeWords)?activeWords:state.words;return src.length?src.filter(w=>w&&w.word).map(w=>({word:w.word,translation:w.translation||"Перевод уточнить",item:w})):baseBank()};
+const baseLaunch=launchGame;
+launchGame=function(){
+ if(game.mode==="cards"){const a=(activeWords||state.words).slice();if(!a.length){toast("В наборе пока нет слов");return}startFlashcards(a);return}
+ if(game.mode==="study"){window.startWordifoxStudy(activeFolder||"Выбранные слова",(activeWords||state.words).slice());return}
+ if(activeWords&&activeWords.length<2&&["match","blast","crystals","gravity","blocks"].includes(game.mode)){toast("Для этой игры выбери хотя бы 2 слова");return}
+ baseLaunch();
+};
+document.addEventListener("click",e=>{if(e.target.closest("#backArcade")){activeWords=null;activeFolder=""}if(e.target.closest("[data-game]")&&!e.target.closest("#activity")){activeWords=null;activeFolder=""}},true);
+function openScopedFolder(name){
+ const all=state.words.filter(w=>(w.folder||w.group)===name);activeWords=all.slice();activeFolder=name;
+ if(!all.length){openActivity(name,'<h1>'+safe(name)+'</h1><p class="lead">В наборе пока нет слов.</p><button class="btn start-wide" id="folderAdd">＋ Добавить слова</button>');$("folderAdd").onclick=()=>{openAddWord();if($("newWordFolder"))$("newWordFolder").value=name};return}
+ const rows=all.map((w,i)=>'<label class="study-select-row"><input type="checkbox" class="folder-word-check" data-i="'+i+'" checked><span class="study-select-visual">'+wordVisual(w)+'</span><span class="study-select-copy"><b>'+safe(w.word)+'</b><small>'+safe(w.translation||"Перевод уточнить")+'</small></span><small>'+(Number(w.mastery)>=3?"Знаю":"Повторить")+'</small></label>').join("");
+ const tiles=allGames.map(g=>'<button class="folder-game-tile" data-folder-game="'+g[0]+'"><span>'+g[2]+'</span><b>'+g[1]+'</b></button>').join("");
+ openActivity(name,'<div class="eyebrow">ТВОЙ НАБОР</div><h1>'+safe(name)+'</h1><p class="lead">'+all.length+' слов. Отметь конкретные слова для занятия.</p><div class="folder-selection-bar"><b>Слова для обучения</b><button class="study-link" id="folderAll">Снять все</button><span id="folderCountSelected">'+all.length+' выбрано</span></div><div class="folder-word-list">'+rows+'</div><div class="section-head"><h2>Выбери игру</h2></div><div class="folder-games-grid">'+tiles+'</div><button class="btn ghost start-wide" id="folderAddMore">＋ Добавить слова</button>');
+ const checks=[...document.querySelectorAll(".folder-word-check")];
+ const update=()=>{const n=checks.filter(c=>c.checked).length;$("folderCountSelected").textContent=n+" выбрано";$("folderAll").textContent=n===checks.length?"Снять все":"Выбрать все"};
+ checks.forEach(c=>c.onchange=update);
+ $("folderAll").onclick=()=>{const on=checks.every(c=>c.checked);checks.forEach(c=>c.checked=!on);update()};
+ document.querySelectorAll("[data-folder-game]").forEach(b=>b.onclick=()=>{const chosen=checks.filter(c=>c.checked).map(c=>all[Number(c.dataset.i)]);if(!chosen.length){toast("Выбери хотя бы одно слово");return}activeWords=chosen;activeFolder=name;gameIntro(b.dataset.folderGame)});
+ $("folderAddMore").onclick=()=>{openAddWord();if($("newWordFolder"))$("newWordFolder").value=name};
+}
+openFolder=openScopedFolder;
+window.startWordifoxStudy=function(folder,words){
+ const list=(Array.isArray(words)?words:state.words).filter(w=>w&&w.word);if(!list.length){toast("Нет слов для изучения");return}
+ const s={folder,words:list,goal:"exam",correct:0,round:1,seen:new Set(),errors:new Map(),streak:new Map(),done:new Set(),answered:0,batch:[],index:0};
+ function goal(){
+  openActivity("Цель занятия",'<div class="study-goal-overlay"><div class="study-goal-modal"><div class="eyebrow">ПЛАН ОБУЧЕНИЯ</div><h1>Выберите цель этого сеанса</h1><div class="study-goal-options"><button class="study-goal-card selected" data-goal="exam"><span>🎓</span><b>Хорошо подготовиться к экзамену</b><small>Больше проверки и повторения сложных слов.</small></button><button class="study-goal-card" data-goal="all"><span>📚</span><b>Запомнить весь материал</b><small>Постепенно закрепим каждое слово.</small></button></div><button class="btn start-wide" id="studyGoalStart">Перейти в режим заучивания</button></div></div>');
+  const cards=[...document.querySelectorAll("[data-goal]")];cards.forEach(c=>c.onclick=()=>{s.goal=c.dataset.goal;cards.forEach(x=>x.classList.toggle("selected",x===c))});
+  $("studyGoalStart").onclick=()=>{state.studyGoals=state.studyGoals||{};state.studyGoals[folder]=s.goal;save();nextBatch()};
+ }
+ function nextBatch(){
+  const left=s.words.filter(w=>!s.done.has(w.id));if(!left.length){finish();return}
+  const batch=[],errors=left.filter(w=>(s.errors.get(w.id)||0)>0).sort((a,b)=>(s.errors.get(b.id)||0)-(s.errors.get(a.id)||0));
+  errors.slice(0,3).forEach(w=>batch.push(w));
+  left.filter(w=>!s.seen.has(w.id)).forEach(w=>{if(batch.length<7&&!batch.includes(w))batch.push(w)});
+  left.filter(w=>!batch.includes(w)).sort((a,b)=>(s.streak.get(a.id)||0)-(s.streak.get(b.id)||0)).forEach(w=>{if(batch.length<7)batch.push(w)});
+  s.batch=batch;s.index=0;batch.forEach(w=>s.seen.add(w.id));question();
+ }
+ function mode(w){if(s.round===1)return "choice";if(s.round===2)return "en";if(s.round%3===0)return w.image?"picture":"ru";return s.round%2===0?"ru":"en"}
+ function question(){
+  const w=s.batch[s.index];if(!w){round();return}const m=mode(w);
+  const prompt=m==="choice"||m==="ru"?'<div class="study-prompt-word">'+safe(w.word)+'</div>':m==="en"?'<div class="study-prompt-word">'+safe(w.translation)+'</div>':(w.image?'<img class="study-image" src="'+safe(w.image)+'">':wordVisual(w,true));
+  let controls="";
+  if(m==="choice"){const opts=[w.translation,...s.words.filter(x=>x!==w&&x.translation).map(x=>x.translation).sort(()=>Math.random()-.5)];controls='<div class="study-answers">'+[...new Set(opts)].slice(0,4).sort(()=>Math.random()-.5).map(x=>'<button class="study-answer" data-pick="'+safe(x)+'">'+safe(x)+'</button>').join("")+'</div>'}
+  else controls='<form id="studyForm" class="study-input-row"><input class="field" id="studyValue" autocomplete="off" placeholder="'+(m==="en"?"Введите английское слово":"Введите перевод")+'"><button class="study-send">➜</button></form><button class="study-hint" id="studyHint">Подсказка: первая буква</button>';
+  openActivity("Раунд "+s.round,'<div class="study-screen"><div class="study-top"><button class="study-icon" id="studyExit">×</button><b>Раунд '+s.round+'</b><button class="study-icon" id="studySettings">⚙</button></div><div class="study-progress"><span class="study-count">'+s.correct+'</span><div class="progress-line"><i style="width:'+Math.round(s.answered/s.words.length*100)+'%"></i></div><span class="study-total">'+s.words.length+'</span></div><div class="study-question"><div class="study-visual">'+prompt+'</div><div class="study-task">'+(m==="choice"?"Выберите ответ":m==="picture"?"Напишите слово по картинке":m==="en"?"Напишите слово на английском":"Напишите перевод на русском")+'</div>'+controls+'</div></div>');
+  $("studyExit").onclick=()=>{if(confirm("Завершить занятие?"))closeActivity()};$("studySettings").onclick=()=>toast("Прогресс сохраняется автоматически");
+  if(m==="choice")document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-pick]").forEach(x=>{x.disabled=true;x.classList.add("locked")});b.classList.add("pressed");const ok=norm(b.dataset.pick)===norm(w.translation);if(!ok){const right=[...document.querySelectorAll("[data-pick]")].find(x=>norm(x.dataset.pick)===norm(w.translation));if(right)right.classList.add("correct")}setTimeout(()=>answer(w,ok),300)});
+  else{$("studyForm").onsubmit=e=>{e.preventDefault();const target=m==="en"?w.word:w.translation;answer(w,checkAnswer($("studyValue").value,target))};$("studyHint").onclick=()=>{const t=m==="en"?w.word:w.translation;toast("Первая буква: "+String(t||"?").charAt(0).toUpperCase())}}
+ }
+ function checkAnswer(v,t){
+  const a=norm(v),b=norm(t);if(!a||!b)return false;if(a===b||String(t).split(/[;,/]/).some(x=>norm(x)===a))return true;
+  let prev=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let cur=[i];for(let j=1;j<=b.length;j++)cur[j]=Math.min(cur[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur}
+  return {near:a.length>=3&&prev[b.length]<=Math.max(1,Math.floor(b.length*.22))};
+ }
+ function answer(w,result){
+  const ok=result===true,near=!!(result&&result.near);s.answered++;
+  if(ok){s.correct++;s.errors.delete(w.id);s.streak.set(w.id,(s.streak.get(w.id)||0)+1);w.mastery=Math.min(5,(Number(w.mastery)||0)+1);state.correct=(Number(state.correct)||0)+1;if(w.mastery>=5&&!w.snowflakeAwarded){w.snowflakeAwarded=true;state.snowflakes++;toast("Слово выучено полностью! +1 ❄")}}
+  else{s.errors.set(w.id,(s.errors.get(w.id)||0)+1);s.streak.set(w.id,0)}
+  save();openActivity("Проверка ответа",'<div class="study-screen study-feedback"><div class="study-feedback-icon">'+(ok?"✓":"↻")+'</div><h1>'+(ok?"Верно!":near?"Почти!":"Не совсем")+'</h1><p class="lead">'+(ok?"Отлично! Так держать.":near?"Очень близко — запомните точный вариант.":"Ничего страшного, это слово вернётся в повторение.")+'</p>'+(near?'<p class="study-near">Почти: «'+safe(w.translation)+'»</p>':"")+'<div class="study-correction"><small>ПРАВИЛЬНЫЙ ОТВЕТ</small><b>'+safe(w.word)+' — '+safe(w.translation)+'</b></div><button class="btn start-wide" id="studyNext">Дальше →</button></div>');
+  $("studyNext").onclick=()=>setTimeout(()=>{s.index++;s.index>=s.batch.length?round():question()},400);
+ }
+ function round(){
+  s.batch.forEach(w=>{if((s.streak.get(w.id)||0)>=3)s.done.add(w.id)});
+  const ended=s.done.size>=s.words.length,terms=s.batch.map(w=>'<div class="study-term"><div class="study-term-text"><b>'+safe(w.word)+'</b><small>'+safe(w.translation)+'</small></div><button class="study-audio" data-sound="'+safe(w.word)+'">🔊</button><button class="study-star '+(w.studyFavorite?"active":"")+'" data-favorite="'+safe(w.id)+'">'+(w.studyFavorite?"★":"☆")+'</button></div>').join("");
+  openActivity("Раунд "+s.round+" — пройден!",'<div class="study-screen"><div class="study-round-icon">❄</div><h1>Раунд '+s.round+' — пройден!</h1><p class="lead">У вас отлично получается!</p><div class="study-progress"><span class="study-count">'+s.correct+'</span><div class="progress-line"><i style="width:'+Math.round(s.correct/s.words.length*100)+'%"></i></div><span class="study-total">'+s.words.length+'</span></div><h2 class="study-terms-title">Термины из этого этапа</h2><div class="study-terms">'+terms+'</div><button class="btn start-wide" id="studyContinue">'+(ended?"Завершить":"Продолжить →")+'</button></div>');
+  document.querySelectorAll("[data-sound]").forEach(b=>b.onclick=()=>speak(b.dataset.sound));
+  document.querySelectorAll("[data-favorite]").forEach(b=>b.onclick=()=>{const w=s.words.find(x=>String(x.id)===b.dataset.favorite);if(w){w.studyFavorite=!w.studyFavorite;b.textContent=w.studyFavorite?"★":"☆";b.classList.toggle("active",w.studyFavorite);save()}});
+  $("studyContinue").onclick=()=>{if(ended){finish();return}s.round++;nextBatch()};
+ }
+ function finish(){openActivity("Набор пройден",'<div class="study-screen study-feedback"><div class="study-feedback-icon">🏆</div><h1>Набор пройден!</h1><p class="lead">'+s.correct+' правильных ответов</p><div class="study-final-score">'+s.done.size+' / '+s.words.length+'</div><button class="btn start-wide" id="studyBackSets">Вернуться к набору</button></div>');$("studyBackSets").onclick=()=>openScopedFolder(folder)}
+ goal();
+};
+const css=document.createElement("style");
+css.textContent=".folder-selection-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 0}.folder-selection-bar b{flex:1}.study-link{border:0;background:transparent;color:#367b54;font-weight:800}.folder-word-list{display:grid;gap:7px}.study-select-row{display:flex;align-items:center;gap:9px;padding:9px 10px;border:1px solid #e3e9df;border-radius:13px;background:#fff}.study-select-row input{width:18px;height:18px;accent-color:#348454}.study-select-copy{flex:1;min-width:0}.study-select-copy b,.study-select-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.study-select-copy small{color:#758278}.folder-games-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 18px}.folder-game-tile{display:flex;align-items:center;gap:10px;padding:13px;border:1px solid #dfe7dd;border-radius:15px;background:#fff;color:#233c2c;text-align:left}.folder-game-tile span{font-size:25px}.study-near{padding:10px;background:#fff5d9;border-radius:12px;color:#946d1b;font-weight:800}";
+document.head.appendChild(css);
 })();</script></body></html>
