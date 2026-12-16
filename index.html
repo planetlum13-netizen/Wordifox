@@ -215,46 +215,67 @@ function typedRound(mode){
 }
 function gameResult(){openActivity("Результат",'<div class="intro-art"><div><div class="intro-symbol">🏆</div><h2>Игра завершена!</h2><p>Твой результат: '+game.score+' из '+game.questions+'</p></div></div><div class="panel" style="margin-top:14px;text-align:center"><div class="stat">'+Math.round(game.score/game.questions*100)+'%</div><p class="muted">Правильных ответов</p></div><button class="btn start-wide" id="againGame">Сыграть ещё раз</button><button class="btn ghost start-wide" id="backArcade">В игровой зал</button>');$("againGame").onclick=()=>gameIntro(game.mode);$("backArcade").onclick=()=>{closeActivity();navigate("games")}}
 let matchClock=null,matchStarted=0,matchElapsed=0,matchSelected=null,matchTiles=[],matchPairs=6,matchFound=0,matchMistakeLock=false,matchMetel=false;
-function matchRound(metel=false){
- clearInterval(matchClock);matchMetel=metel;matchPairs=Math.min(10,6+(Number(state.matchLevel)||0));matchFound=0;matchSelected=null;matchMistakeLock=false;matchStarted=0;matchElapsed=0;
- const all=bank().sort(()=>Math.random()-.5).slice(0,Math.min(matchPairs,bank().length));
- if(all.length<2){toast("Добавь хотя бы два слова");return}
- matchPairs=all.length;const raw=all.map((w,i)=>[{id:i,side:"word",text:w.word},{id:i,side:"meaning",text:w.translation}]).flat().sort(()=>Math.random()-.5);
- matchTiles=raw.map((x,i)=>({...x,key:i,visible:true,matched:false}));
- const rows=matchPairs===6?4:5,cols=matchPairs===6?3:4;
- openActivity("Подбор · "+(metel?"Метель":"Новогодний раунд"),'<div class="match-scene"><div class="garland">'+Array.from({length:12},()=>"<i></i>").join("")+'</div><div class="match-top"><div class="wood-sign" id="matchTimer">❄ 0:00.0</div><button class="surrender" id="matchGiveUp" aria-label="Сдаться">🚪</button></div><div class="row"><b>Уровень '+(Number(state.matchLevel||0)+1)+'</b><span id="matchCount">0 / '+matchPairs+' пар</span></div><p style="text-align:center;color:#e5efdf;font-size:12px">'+(metel?"МЕТЕЛЬ: запомни расположение коробок!":"Найди пары: английское слово и перевод.")+'</p><div class="gift-grid" id="giftGrid" style="grid-template-columns:repeat('+cols+',minmax(0,1fr))"></div><p id="matchStatus" style="text-align:center;color:#e7e9dc;font-size:12px">Таймер начнётся с первого касания.</p></div>');
+function matchRound(){
+ clearInterval(matchClock);matchSelected=null;matchTiles=[];matchFound=0;matchMistakeLock=false;matchStarted=0;matchElapsed=0;matchPenalty=0;matchPairs=6;
+ const available=bank().filter(w=>w.word&&w.translation);
+ if(available.length<2){toast("Добавь хотя бы два слова с переводом");return}
+ const art='<div class="match-intro-art"><div class="match-demo-tile done">ball <b>✓</b></div><div class="match-demo-tile done">мяч <b>✓</b></div><div class="match-demo-tile">breath</div><div class="match-demo-tile">дыхание</div><div class="match-demo-tile">salt</div><div class="match-demo-tile">соль</div></div>';
+ openActivity("Подбор",'<div class="match-scene match-intro"><div class="match-intro-head"><button class="match-head-btn" id="matchExit" aria-label="Выйти">×</button><b>ПОДБОР</b><button class="match-head-btn" id="matchRestart" aria-label="Перезапустить">↻</button></div><div class="match-intro-content"><div class="match-intro-kicker">ГОТОВЫ?</div><h1>Найди все пары!</h1><p class="match-rules">Сопоставь английские слова с переводами как можно быстрее. Каждый промах добавляет <b>1 секунду</b> к итоговому времени.</p>'+art+'<p class="match-intro-note">Таймер запустится только после нажатия кнопки.</p><button class="btn match-start-btn" id="matchStart">Начать игру</button></div></div>');
+ $("matchExit").onclick=()=>{clearInterval(matchClock);closeActivity();navigate("games")};
+ $("matchRestart").onclick=()=>matchRound();
+ $("matchStart").onclick=()=>startMatchRound(false);
+}
+let matchPenalty=0;
+function startMatchRound(){
+ clearInterval(matchClock);matchPairs=6;matchFound=0;matchSelected=null;matchMistakeLock=false;matchStarted=Date.now();matchElapsed=0;matchPenalty=0;
+ const all=bank().filter(w=>w.word&&w.translation).sort(()=>Math.random()-.5).slice(0,matchPairs);
+ if(all.length<2){toast("Добавь хотя бы два слова с переводом");matchRound();return}
+ matchPairs=all.length;
+ const raw=all.map((w,i)=>[{id:i,side:"word",text:w.word},{id:i,side:"meaning",text:w.translation}]).flat().sort(()=>Math.random()-.5);
+ matchTiles=raw.map((x,i)=>({...x,key:i,matched:false}));
+ openActivity("Подбор · Игра",'<div class="match-scene match-playing"><div class="match-play-head"><button class="match-head-btn" id="matchExit" aria-label="Выйти">×</button><div class="wood-sign match-clock" id="matchTimer">0.0 с</div><button class="match-head-btn" id="matchRestart" aria-label="Перезапустить">↻</button></div><div class="match-play-meta"><span>Найди пары</span><b id="matchCount">0 / '+matchPairs+'</b></div><div class="gift-grid match-pair-grid" id="giftGrid"></div><p class="match-hint" id="matchStatus">Коснись слова, затем выбери его перевод.</p></div>');
  const grid=$("giftGrid");
- matchTiles.forEach(t=>{const b=document.createElement("button");b.className="gift-tile";b.dataset.tile=t.key;b.textContent=metel?"❄":t.text;b.onclick=()=>chooseGift(t.key,b);grid.appendChild(b)});
- $("matchGiveUp").onclick=()=>matchFinish(false,true);
- if(metel){matchMistakeLock=true;$("matchStatus").textContent="Запоминай расположение коробок!";setTimeout(()=>{if(!$("giftGrid"))return;matchTiles.forEach(t=>{const el=grid.querySelector("[data-tile='"+t.key+"']");if(el&&!t.matched)el.textContent="❄"});matchMistakeLock=false;$("matchStatus").textContent="Метель началась — открывай пары наугад."},3000)}
+ matchTiles.forEach(t=>{
+  const tile=document.createElement("div");tile.className="gift-tile match-word-tile";tile.dataset.tile=t.key;tile.setAttribute("role","button");tile.setAttribute("tabindex","0");
+  const label=document.createElement("span");label.className="match-tile-label";label.textContent=t.text;
+  const audio=document.createElement("button");audio.type="button";audio.className="match-audio";audio.textContent="🔊";audio.setAttribute("aria-label","Озвучить "+t.text);
+  audio.onclick=e=>{e.stopPropagation();if(t.side==="word")speak(t.text);else{const pair=matchTiles.find(x=>x.id===t.id&&x.side==="word");if(pair)speak(pair.text)}};
+  tile.append(label,audio);tile.onclick=()=>chooseGift(t.key,tile);tile.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();chooseGift(t.key,tile)}};
+  grid.appendChild(tile);
+ });
+ $("matchExit").onclick=()=>{clearInterval(matchClock);closeActivity();navigate("games")};
+ $("matchRestart").onclick=()=>matchRound();
+ matchClock=setInterval(()=>{matchElapsed=(Date.now()-matchStarted)/1000;const timer=$("matchTimer");if(timer)timer.textContent=(matchElapsed+matchPenalty).toFixed(1)+" с"},50);
 }
 function chooseGift(key,b){
  const t=matchTiles.find(x=>x.key===key);if(!t||t.matched||matchMistakeLock)return;
- if(!matchStarted){matchStarted=Date.now();matchClock=setInterval(()=>{matchElapsed=(Date.now()-matchStarted)/1000;$("matchTimer").textContent="❄ "+(Math.floor(matchElapsed/60))+":"+String(Math.floor(matchElapsed%60)).padStart(2,"0")+"."+Math.floor(matchElapsed%1*10)},50)}
- if(matchSelected===null){matchSelected=key;b.classList.add("selected");$("matchStatus").textContent="Выбери вторую коробку.";return}
+ if(matchSelected===null){matchSelected=key;b.classList.add("selected");$("matchStatus").textContent="Теперь выбери перевод.";return}
  if(matchSelected===key)return;
- const first=matchTiles.find(x=>x.key===matchSelected),firstButton=$("giftGrid").querySelector('[data-tile="'+first.key+'"]');
+ const first=matchTiles.find(x=>x.key===matchSelected),firstButton=$("giftGrid")?.querySelector('[data-tile="'+first.key+'"]');
  if(first.id===t.id&&first.side!==t.side){
-  [first,t].forEach(x=>{x.matched=true;const el=$("giftGrid").querySelector('[data-tile="'+x.key+'"]');el?.classList.add("matched")});
-  matchFound++;$("matchCount").textContent=matchFound+" / "+matchPairs+" пар";$("matchStatus").textContent="Нашла пару! ✨";matchSelected=null;
-  if(matchFound===matchPairs)setTimeout(()=>matchFinish(true,false),300);
+  [first,t].forEach(x=>{x.matched=true;const el=$("giftGrid")?.querySelector('[data-tile="'+x.key+'"]');if(el){el.classList.add("matched");el.setAttribute("aria-disabled","true")}});
+  matchFound++;$("matchCount").textContent=matchFound+" / "+matchPairs;$("matchStatus").textContent="Пара найдена!";
+  matchSelected=null;
+  if(matchFound===matchPairs)setTimeout(()=>matchFinish(true,false),350);
  }else{
-  matchMistakeLock=true;[firstButton,b].forEach(el=>{el?.classList.add("wrong");el?.classList.remove("selected")});$("matchStatus").textContent="Не совпало — попробуй ещё раз.";
-  setTimeout(()=>{firstButton?.classList.remove("wrong","selected");b?.classList.remove("wrong","selected");matchSelected=null;matchMistakeLock=false},320);
+  matchPenalty+=1;matchMistakeLock=true;[firstButton,b].forEach(el=>{el?.classList.add("wrong");el?.classList.remove("selected")});
+  $("matchStatus").textContent="Не совпало: +1 секунда.";
+  const timer=$("matchTimer");if(timer)timer.textContent=(matchElapsed+matchPenalty).toFixed(1)+" с";
+  setTimeout(()=>{firstButton?.classList.remove("wrong","selected");b?.classList.remove("wrong","selected");matchSelected=null;matchMistakeLock=false},450);
  }
 }
 function matchFinish(win,giveUp){
- clearInterval(matchClock);const elapsed=matchStarted?(Date.now()-matchStarted)/1000:0,stamp=elapsed.toFixed(1),key=(game.level||state.level)+"-"+matchPairs;
+ clearInterval(matchClock);
+ const elapsed=matchStarted?(Date.now()-matchStarted)/1000:0,total=elapsed+matchPenalty,stamp=total.toFixed(1),key=(game.level||state.level)+"-"+matchPairs;
  if(win&&!giveUp){
   const list=state.matchRecords[key]||[],best=list.length?Math.min(...list.map(Number)):Infinity,isRecord=Number(stamp)<best;
   state.matchRecords[key]=[...list.map(Number),Number(stamp)].sort((a,b)=>a-b).slice(0,5);
   state.snowflakes+=5+(isRecord?10:0);state.matchWins=(state.matchWins||0)+1;state.matchLevel=Math.min(4,(state.matchLevel||0)+1);save();
-  const next=6+state.matchLevel;const metel=state.matchWins%3===0;
-  openActivity("Победа!",'<div class="match-scene match-win"><div class="garland">'+Array.from({length:12},()=>"<i></i>").join("")+'</div><div style="font-size:60px">🎄</div><div class="gold-time">'+stamp.replace(".",",")+' с</div>'+(isRecord?'<div class="match-record">НОВЫЙ РЕКОРД!</div>':'')+'<h2>Все пары найдены!</h2><p>Награда: +'+(isRecord?15:5)+' ❄</p><p>Топ-5: '+state.matchRecords[key].map(x=>x.toFixed(1)+" с").join(" · ")+'</p><p>Снежинки: '+state.snowflakes+' ❄</p><button class="btn gold start-wide" id="matchNext">'+(metel?"Начать метель":"Уровень "+(state.matchLevel+1)+" — "+(Math.min(10,next)*2)+" коробок")+'</button><button class="btn ghost start-wide" id="matchAgain">Повторить уровень</button></div>');
-  $("matchNext").onclick=()=>{game.level=game.level||state.level;matchRound(metel)};$("matchAgain").onclick=()=>matchRound(false);
+  openActivity("Победа в подборе",'<div class="match-scene match-win"><div class="match-win-icon">🏆</div><div class="match-win-label">ТВОЁ ВРЕМЯ</div><div class="gold-time">'+stamp.replace(".",",")+' с</div>'+(isRecord?'<div class="match-record">НОВЫЙ ЛИЧНЫЙ РЕКОРД!</div>':'')+'<h2>Все пары найдены!</h2><p>Чистое время: '+elapsed.toFixed(1).replace(".",",")+' с</p><p>Штраф за ошибки: +'+matchPenalty.toFixed(1).replace(".",",")+' с</p><div class="match-leaderboard"><b>ТВОИ ЛУЧШИЕ РЕЗУЛЬТАТЫ</b>'+state.matchRecords[key].map((x,i)=>'<div><span>'+(i+1)+'.</span><b>'+Number(x).toFixed(1).replace(".",",")+' с</b></div>').join("")+'</div><p class="match-local-note">Рекорды сохраняются на этом устройстве. Общая таблица игроков появится, когда будет подключён сервер.</p><p>Награда: +'+(isRecord?15:5)+' ❄</p><button class="btn gold start-wide" id="matchAgain">Играть снова</button><button class="btn ghost start-wide" id="matchExit">Выйти</button></div>');
+  $("matchAgain").onclick=()=>matchRound();$("matchExit").onclick=()=>{closeActivity();navigate("games")};
  }else{
-  openActivity("Раунд завершён",'<div class="match-scene match-win"><div style="font-size:55px">❄</div><h2>'+(giveUp?"Ты сдалась":"Раунд завершён")+'</h2><p>Награда за этот раунд не начисляется.</p><button class="btn gold start-wide" id="matchRetry">Попробовать снова</button><button class="btn ghost start-wide" id="matchExit">Выйти</button></div>');
-  $("matchRetry").onclick=()=>matchRound(false);$("matchExit").onclick=()=>{closeActivity();navigate("games")};
+  openActivity("Раунд завершён",'<div class="match-scene match-win"><div style="font-size:55px">❄</div><h2>Раунд завершён</h2><p>Награда за этот раунд не начисляется.</p><button class="btn gold start-wide" id="matchRetry">Попробовать снова</button><button class="btn ghost start-wide" id="matchExit">Выйти</button></div>');
+  $("matchRetry").onclick=()=>matchRound();$("matchExit").onclick=()=>{closeActivity();navigate("games")};
  }
 }
 let blocks=Array.from({length:8},()=>Array(8).fill(0)),piece=null,blockQ=null;
@@ -1016,4 +1037,40 @@ h2{margin:0 0 9px}
 .hero h1,.intro-art h2,.match-scene h1,.match-scene h2,.blast-scene h1,.blast-scene h2,.crystal-scene h1,.crystal-scene h2{color:#fff}
 .hero p,.intro-art p,.match-scene .muted,.blast-scene .muted,.crystal-scene .muted{color:#e3e7e8}
 @media(max-width:520px){main{padding:14px 11px 22px}.full-body{padding:12px 11px 22px}.panel{padding:11px}.tile{padding:11px}.section-head{margin:14px 0 7px}}
-.test-play .test-opt.chosen{border:2px solid #347b50!important;background:#e8f4e9!important;box-shadow:0 0 0 2px #347b5020}.test-play .test-saved-note{margin-top:12px;padding:12px;border-radius:12px;background:#eef5ed;color:#315b3b;font-size:13px;font-weight:700}</style></body></html>
+.test-play .test-opt.chosen{border:2px solid #347b50!important;background:#e8f4e9!important;box-shadow:0 0 0 2px #347b5020}.test-play .test-saved-note{margin-top:12px;padding:12px;border-radius:12px;background:#eef5ed;color:#315b3b;font-size:13px;font-weight:700}
+/* Matching game: start screen and six-pair round */
+.match-scene{min-height:100dvh;margin:-14px -11px -22px;padding:calc(14px + env(safe-area-inset-top)) 16px 30px;background:linear-gradient(180deg,#0B1E3F 0%,#102d43 55%,#123524 100%);color:#fff;overflow:auto}
+.match-intro-head,.match-play-head{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:560px;margin:0 auto}
+.match-intro-head>b{font-size:12px;letter-spacing:2px;color:#dcecff}
+.match-head-btn{width:42px;height:42px;border:1px solid #ffffff50;border-radius:14px;background:#ffffff16;color:#fff;font-size:26px;line-height:1}
+.match-intro-content{max-width:490px;margin:clamp(28px,7vh,65px) auto 0;text-align:center}
+.match-intro-kicker{font-size:11px;letter-spacing:3px;font-weight:900;color:#f5ce70}
+.match-intro-content h1{color:#fff;font-size:clamp(34px,8vw,48px);margin:9px 0}
+.match-rules{max-width:390px;margin:0 auto;color:#e5edf5;font-size:15px;line-height:1.55}
+.match-rules b{color:#f5ce70}
+.match-intro-art{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:360px;margin:25px auto 18px;transform:rotate(-2deg)}
+.match-demo-tile{min-height:64px;border:2px solid #ffffff88;border-radius:13px;background:linear-gradient(145deg,#d9eafa,#9dbbd5);color:#1b344c;display:grid;place-items:center;padding:7px;font-size:15px;font-weight:900;box-shadow:0 5px 0 #0003}
+.match-demo-tile.done{background:linear-gradient(145deg,#c8f0d1,#72bd89);border-color:#b8f3c7;color:#155a35}
+.match-demo-tile b{font-size:16px}
+.match-intro-note{font-size:12px;color:#c5d5e5;margin:16px 0 12px}
+.match-start-btn{width:100%;max-width:390px;background:#2878cf;color:white;padding:16px;border-radius:16px;font-size:16px;box-shadow:0 5px 0 #164d89}
+.match-play-head{margin-bottom:20px}
+.match-clock{font-variant-numeric:tabular-nums;font-size:20px;min-width:120px;text-align:center}
+.match-play-meta{max-width:560px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;color:#e6edf5;font-size:14px}
+.match-pair-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-width:560px;margin:18px auto;gap:10px}
+.match-word-tile{min-height:clamp(76px,15vw,112px);padding:17px 5px 8px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;cursor:pointer;touch-action:manipulation;user-select:none}
+.match-tile-label{overflow-wrap:anywhere;line-height:1.2}
+.match-audio{border:0;border-radius:50%;width:26px;height:26px;background:#ffffffaa;color:#1b344c;font-size:14px;padding:0;z-index:2}
+.match-word-tile.selected{outline:3px solid #f6cf62;transform:translateY(-4px);box-shadow:0 0 20px #f6cf62aa}
+.match-word-tile.wrong{background:#d85a57!important;animation:shake .3s}
+.match-word-tile.matched{opacity:0;transform:scale(.6);pointer-events:none}
+.match-hint{text-align:center;color:#e7e9dc;font-size:13px;min-height:22px}
+.match-win{padding:30px 14px;text-align:center}
+.match-win-icon{font-size:58px}.match-win-label{font-size:11px;letter-spacing:2px;color:#f5ce70;font-weight:900}
+.match-leaderboard{max-width:330px;margin:18px auto;padding:13px;border:1px solid #ffffff44;border-radius:15px;background:#ffffff12;text-align:left}
+.match-leaderboard>b{display:block;text-align:center;font-size:11px;letter-spacing:1px;margin-bottom:8px;color:#f5ce70}
+.match-leaderboard div{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px solid #ffffff22}
+.match-local-note{font-size:11px;color:#c5d5e5;max-width:340px;margin:12px auto}
+@media(min-width:700px){.match-scene{margin:-14px -14px -26px;padding-top:24px}.match-intro-content{margin-top:42px}}
+@media(max-width:390px){.match-pair-grid{gap:7px}.match-word-tile{min-height:78px;font-size:13px;padding:15px 3px 6px}.match-audio{width:23px;height:23px}}
+</style></body></html>
