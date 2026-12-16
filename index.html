@@ -528,18 +528,19 @@ closeActivity=function(){stopFallingCrystals();oldCloseActivity()};
   card.addEventListener("pointermove",e=>{
    if(!active)return;
    const dx=e.clientX-sx,dy=e.clientY-sy;
-   if(Math.abs(dx)>9&&Math.abs(dx)>Math.abs(dy)*1.1)moved=true;
+   if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.05)moved=true;
    if(moved){
     const r=choice(dx);
     if(preview!==r){card.classList.remove("preview-again","preview-hard","preview-good","preview-easy");preview=r;card.classList.add("preview-"+r)}
     label.textContent=names[r];label.style.opacity=String(Math.min(1,.55+Math.abs(dx)/180));
-    card.style.transform="translateX("+dx+"px) rotate("+Math.max(-13,Math.min(13,dx/20))+"deg) scale(.98)";
+    card.style.transform="translate3d("+dx+"px,0,0) rotate("+Math.max(-13,Math.min(13,dx/20))+"deg) scale(.98)";
    }
   });
   card.addEventListener("pointerup",e=>{
    if(!active)return;active=false;
    const dx=e.clientX-sx,dy=e.clientY-sy;
-   if(moved&&Math.abs(dx)>=48&&Math.abs(dx)>Math.abs(dy)*1.1){rateFlash(choice(dx));return}
+   const horizontal=Math.abs(dx)>Math.abs(dy)*1.05;
+   if(horizontal&&Math.abs(dx)>=52){rateFlash(choice(dx));return}
    card.style.transition="";card.style.transform="";clearPreview();
    if(Math.abs(dx)<12&&Math.abs(dy)<12){deckRevealed=!deckRevealed;renderFlash()}
   });
@@ -672,7 +673,7 @@ closeActivity=function(){stopFallingCrystals();oldCloseActivity()};
  '#activity.flashcards-fullscreen .back{background:#ffffff18;color:#fff;border-color:#ffffff35}'+
  '#activity.flashcards-fullscreen .full-body{width:100%;max-width:none;min-height:calc(100dvh - 54px);padding:12px 14px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column}'+
  '#activity.flashcards-fullscreen .flash-study{width:100%;max-width:none;min-height:calc(100dvh - 78px - env(safe-area-inset-bottom));height:calc(100dvh - 78px - env(safe-area-inset-bottom));padding:0;gap:10px}'+
- '#activity.flashcards-fullscreen .flash-study-card{flex:1;min-height:0;width:100%;border-radius:25px;padding:24px 18px;touch-action:pan-y;position:relative}'+
+ '#activity.flashcards-fullscreen .flash-study-card{flex:1;min-height:0;width:100%;border-radius:25px;padding:24px 18px;touch-action:none;position:relative}'+
  '#activity.flashcards-fullscreen .flash-study-card .flash-word{font-size:clamp(40px,10vw,76px)}'+
  '#activity.flashcards-fullscreen .flash-study-card.preview-again{background:#ffe0e2;border-color:#e0525d;box-shadow:0 0 0 5px #e0525d35}'+
  '#activity.flashcards-fullscreen .flash-study-card.preview-hard{background:#ffebcf;border-color:#e49a42;box-shadow:0 0 0 5px #e49a4235}'+
