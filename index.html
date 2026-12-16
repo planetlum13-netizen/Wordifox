@@ -400,6 +400,32 @@ function blastShowSettings(ingame){if(ingame)blastPaused=true;const c=blastSetti
 function blastResume(){blastPaused=false;blastRender()}
 function blastRound(){const src=blastSource();if(!src.length){blastMenu();toast("Добавь слова в набор, чтобы начать игру");return}clearInterval(blastClock);blastPaused=false;blastEnded=false;blastTime=blastSettings().duration;blastScore=0;blastLevel=1;blastLevelScore=0;blastStreak=0;blastBoostUntil=0;blastNext();if(!blastQuestion)return;blastRender();blastClock=setInterval(()=>{if(blastPaused||blastEnded)return;blastTime=Math.max(0,blastTime-1);if($("blastTime"))$("blastTime").textContent=blastTime;if($("blastTimerFill"))$("blastTimerFill").style.width=blastTime/blastSettings().duration*100+"%";if(!blastTime)blastFinish()},1000)}
 function blastNext(){const src=blastSource();if(!src.length){blastQuestion=null;clearInterval(blastClock);blastMenu();toast("Добавь слова в набор, чтобы начать игру");return}const w=src[Math.floor(Math.random()*src.length)],reverse=Math.random()<.5;blastQuestion={prompt:reverse?w.translation:w.word,answer:reverse?w.word:w.translation,audio:w.word,item:w};const cfg=blastSettings(),pick=x=>reverse?x.word:x.translation,opts=[pick(w)];for(const v of src.map(pick).filter(Boolean).sort(()=>Math.random()-.5)){if(opts.length>=cfg.answers)break;if(!opts.some(x=>x.toLowerCase()===v.toLowerCase()))opts.push(v)}const fallback=reverse?["apple","book","house","snow","cat","fast","speak","tree","school","gift"]:["яблоко","книга","дом","снег","кошка","быстрый","говорить","дерево","школа","подарок"];for(const v of fallback.sort(()=>Math.random()-.5)){if(opts.length>=cfg.answers)break;if(!opts.includes(v))opts.push(v)}blastAsteroids=opts.sort(()=>Math.random()-.5).map((text,i)=>({text,correct:text===blastQuestion.answer,bonus:false}));if(blastStreak>=2&&Math.random()<.4)blastAsteroids.push({text:"⚡",bonus:true})}
+
+let blastMotionFrame=0,blastMotionLast=0,blastMotionItems=[];
+function blastStopMotion(){if(blastMotionFrame)cancelAnimationFrame(blastMotionFrame);blastMotionFrame=0;blastMotionItems=[]}
+function blastRockArt(seed){
+ const pts=[];for(let i=0;i<11;i++){const a=Math.PI*2*i/11,rad=38+((seed*17+i*13)%17);pts.push((50+Math.cos(a)*rad)+","+(50+Math.sin(a)*rad))}
+ return '<svg class="asteroid-art" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="rock'+seed+'" cx="30%" cy="24%"><stop stop-color="#d8f4ff"/><stop offset=".38" stop-color="#66b9ec"/><stop offset="1" stop-color="#174b83"/></radialGradient></defs><polygon points="'+pts.join(" ")+'" fill="url(#rock'+seed+')" stroke="#bcecff" stroke-width="2.8"/><path d="M25 35 Q42 12 63 29 L72 43 Q48 32 35 55Z" fill="#e6f8ff" opacity=".3"/><g fill="#16446e" opacity=".5"><circle cx="35" cy="63" r="7"/><circle cx="66" cy="58" r="5"/><circle cx="56" cy="77" r="3"/></g></svg>';
+}
+function blastDraw(){
+ const field=$("blastField");if(!field)return;blastStopMotion();field.innerHTML="";
+ const w=field.clientWidth||320,h=field.clientHeight||300,items=[];
+ blastAsteroids.forEach((a,i)=>{
+  const el=document.createElement("button");el.type="button";el.className="blast-asteroid"+(a.bonus?" blast-bonus":"");el.setAttribute("aria-label",a.text);
+  if(a.bonus)el.innerHTML='<span class="blast-bonus-core">⚡</span>';else{el.innerHTML=blastRockArt(i+1)+'<span class="blast-asteroid-label"></span>';el.querySelector(".blast-asteroid-label").textContent=a.text}
+  const size=a.bonus?58:Math.min(112,Math.max(78,w*.25)),maxX=Math.max(0,w-size),maxY=Math.max(0,h-size);
+  const x=Math.random()*maxX,y=Math.random()*maxY;
+  el.style.width=size+"px";el.style.height=size+"px";el.style.left=x+"px";el.style.top=y+"px";
+  el.addEventListener("click",()=>blastHit(a,el));field.appendChild(el);
+  items.push({el,x,y,vx:(Math.random()*.9+.35)*(Math.random()<.5?-1:1),vy:(Math.random()*.75+.3)*(Math.random()<.5?-1:1),size});
+ });
+ blastMotionItems=items;blastMotionLast=0;
+ const step=t=>{if(!field.isConnected){blastStopMotion();return}if(!blastMotionLast)blastMotionLast=t;const dt=Math.min(32,t-blastMotionLast)/16.67;blastMotionLast=t;const fw=field.clientWidth,fh=field.clientHeight;
+  for(const p of blastMotionItems){p.x+=p.vx*dt;p.y+=p.vy*dt;const mx=Math.max(0,fw-p.size),my=Math.max(0,fh-p.size);if(p.x<0||p.x>mx){p.vx*=-1;p.x=Math.max(0,Math.min(mx,p.x))}if(p.y<0||p.y>my){p.vy*=-1;p.y=Math.max(0,Math.min(my,p.y))}p.el.style.left=p.x+"px";p.el.style.top=p.y+"px"}
+  blastMotionFrame=requestAnimationFrame(step);
+ };
+ blastMotionFrame=requestAnimationFrame(step);
+}
 function blastRender(){
  const c=blastSettings();
  openActivity("Blast · Космический раунд",'<div class="blast-scene blast-game"><div class="blast-hud-top"><div class="blast-question-panel"><small>НАЙДИ ОТВЕТ</small><b id="blastQuestion">'+esc(blastQuestion.prompt)+'</b><button id="blastAudio">🔊</button></div><div class="blast-timer-box"><div class="blast-timer-track"><i id="blastTimerFill" style="width:'+blastTime/c.duration*100+'%"></i></div><b id="blastTime">'+blastTime+'</b></div><div class="blast-streak-box"><b id="blastStreak">Серия ×1.0</b><div class="blast-streak-track"><i id="blastStreakFill"></i></div><span id="blastBoost"></span></div></div><div class="blast-field" id="blastField"></div><div id="blastTyping" class="blast-typing" style="display:'+(c.mode==="text"?"flex":"none")+'"><input id="blastInput" placeholder="Напиши ответ"><button class="btn blast-play" id="blastCheck">Ответить</button></div><div class="blast-game-bottom"><div class="blast-score-level"><div class="blast-score-box"><small>ОЧКИ</small><b id="blastScore">'+blastScore+'</b></div><div class="blast-level-box"><div><b>УРОВЕНЬ <span id="blastLevel">1</span></b><span><b id="blastLevelScore">0</b> / <b id="blastTarget">50</b></span></div><div class="blast-level-track"><i id="blastLevelFill"></i></div></div></div><div class="blast-bottom-actions"><span id="blastStatus">Найди подходящий астероид!</span><button class="blast-head-icon" id="blastMenuBtn">☰</button><button class="blast-head-icon" id="blastSound">'+(c.sound?"🔊":"🔇")+'</button><button class="blast-head-icon" id="blastGear">⚙</button><button class="blast-head-icon" id="blastQuit">×</button></div><div class="blast-player-ship blast-ship-'+(state.blastShip||"blue")+'" id="blastPlayerShip" aria-label="Перемещай корабль пальцем или стрелками">'+blastShipArt()+'</div><div class="blast-ship-hint">ПЕРЕМЕЩАЙ КОРАБЛЬ ПАЛЬЦЕМ ИЛИ СТРЕЛКАМИ</div></div></div>');
@@ -410,14 +436,17 @@ function blastRender(){
  if(c.mode==="text"){$("blastCheck").onclick=blastCheckTyped;$("blastInput").onkeydown=e=>{if(e.key==="Enter")blastCheckTyped()}}
  blastDraw();blastHud();blastEnableShipControl();
 }
+
 function blastEnableShipControl(){
  const ship=$("blastPlayerShip"),game=document.querySelector(".blast-game");if(!ship||!game)return;
- ship.style.position="relative";ship.style.bottom="auto";ship.style.left="0px";ship.style.touchAction="none";
- const move=x=>{const r=game.getBoundingClientRect(),w=ship.getBoundingClientRect().width,center=r.left+r.width/2,delta=x-center,limit=Math.max(0,(r.width-w)/2);ship.style.left=Math.max(-limit,Math.min(limit,delta))+"px"};
- ship.addEventListener("pointerdown",e=>{ship.setPointerCapture(e.pointerId);move(e.clientX)});
- ship.addEventListener("pointermove",e=>{if(ship.hasPointerCapture(e.pointerId))move(e.clientX)});
- ship.addEventListener("pointerup",e=>{if(ship.hasPointerCapture(e.pointerId))ship.releasePointerCapture(e.pointerId)});
- const key=e=>{if(!document.querySelector(".blast-game")){window.removeEventListener("keydown",key);return}if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;e.preventDefault();const current=parseFloat(ship.style.left)||0;const limit=Math.max(0,(game.clientWidth-ship.offsetWidth)/2);ship.style.left=Math.max(-limit,Math.min(limit,current+(e.key==="ArrowLeft"?-32:32)))+"px"};
+ ship.style.position="absolute";ship.style.left="50%";ship.style.top="auto";ship.style.bottom="12px";ship.style.transform="translateX(-50%)";
+ let dragging=false,offsetX=0,offsetY=0;
+ const place=(x,y)=>{const r=game.getBoundingClientRect(),w=ship.offsetWidth,h=ship.offsetHeight;const px=Math.max(0,Math.min(r.width-w,x-r.left-offsetX)),py=Math.max(0,Math.min(r.height-h,x-r.top-offsetY));ship.style.left=px+"px";ship.style.top=py+"px";ship.style.bottom="auto";ship.style.transform="none"};
+ ship.addEventListener("pointerdown",e=>{dragging=true;const r=ship.getBoundingClientRect();offsetX=e.clientX-r.left;offsetY=e.clientY-r.top;ship.setPointerCapture(e.pointerId);e.preventDefault()});
+ ship.addEventListener("pointermove",e=>{if(dragging){const r=game.getBoundingClientRect(),w=ship.offsetWidth,h=ship.offsetHeight;const px=Math.max(0,Math.min(r.width-w,e.clientX-r.left-offsetX)),py=Math.max(0,Math.min(r.height-h,e.clientY-r.top-offsetY));ship.style.left=px+"px";ship.style.top=py+"px";ship.style.bottom="auto";ship.style.transform="none"}});
+ const stop=e=>{dragging=false;if(ship.hasPointerCapture(e.pointerId))ship.releasePointerCapture(e.pointerId)};
+ ship.addEventListener("pointerup",stop);ship.addEventListener("pointercancel",stop);
+ const key=e=>{if(!document.querySelector(".blast-game")){window.removeEventListener("keydown",key);return}const k=e.key;if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(k))return;e.preventDefault();const r=game.getBoundingClientRect(),sr=ship.getBoundingClientRect(),step=24;let x=sr.left-r.left+(k==="ArrowLeft"?-step:k==="ArrowRight"?step:0),y=sr.top-r.top+(k==="ArrowUp"?-step:k==="ArrowDown"?step:0);ship.style.left=Math.max(0,Math.min(r.width-ship.offsetWidth,x))+"px";ship.style.top=Math.max(0,Math.min(r.height-ship.offsetHeight,y))+"px";ship.style.bottom="auto";ship.style.transform="none"};
  window.addEventListener("keydown",key);
 }
 function blastHit(a,b){if(blastPaused||blastEnded)return;if(a.bonus){blastBoostUntil=Date.now()+10000;blastAsteroids=blastAsteroids.filter(x=>x!==a);$("blastStatus").textContent="Усиление ×2 на 10 секунд!";blastHud();blastDraw()}else if(a.correct){b.classList.add("blast-hit");const ship=document.querySelector(".blast-player-ship");if(ship){ship.classList.remove("blast-firing");void ship.offsetWidth;ship.classList.add("blast-firing");setTimeout(()=>ship.classList.remove("blast-firing"),650)}setTimeout(blastCorrect,520)}else{b.classList.add("blast-miss");blastWrong();setTimeout(()=>b.classList.remove("blast-miss"),350)}}
@@ -1311,4 +1340,17 @@ h2{margin:0 0 9px}
 .blast-asteroid.blast-miss{background:transparent!important;filter:drop-shadow(0 0 12px #ff8a9b) brightness(1.25)!important;animation:blastChosen .35s ease-out 1!important}
 @keyframes blastChosen{0%{scale:1}45%{scale:1.13}100%{scale:1}}
 @media(max-width:390px){.blast-game{padding-left:9px!important;padding-right:9px!important}.blast-hud-top{grid-template-columns:minmax(0,1fr) 78px;gap:4px 8px}.blast-field{min-height:260px}.blast-player-ship{height:88px!important;width:145px!important}.blast-score-box>b{font-size:20px}}
+
+/* Blast repair: visible moving asteroids and a separately positioned draggable ship */
+.blast-game{position:relative!important;padding-bottom:145px!important;overflow:hidden}
+.blast-field{flex:1 1 auto!important;min-height:290px!important;height:auto!important;position:relative!important;overflow:hidden!important;margin:8px auto 10px!important}
+.blast-asteroid{position:absolute!important;display:grid!important;place-items:center!important;animation:none!important;transform:none!important;transition:filter .2s!important;width:clamp(78px,25vw,112px)!important;height:clamp(74px,23vw,106px)!important;min-height:0!important;cursor:pointer!important;z-index:2!important}
+.blast-asteroid .asteroid-art{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
+.blast-asteroid-label{position:relative!important;z-index:2!important;max-width:76%!important;font-size:clamp(10px,2.7vw,13px)!important;padding:4px 6px!important}
+.blast-player-ship{position:absolute!important;left:50%;top:auto;bottom:12px;width:min(220px,58vw)!important;height:145px!important;margin:0!important;transform:translateX(-50%);z-index:9!important;cursor:grab!important;touch-action:none!important}
+.blast-player-ship:active{cursor:grabbing!important}
+.blast-ship-hint{position:absolute;bottom:3px;left:0;right:0;z-index:10;text-align:center;color:#d4e8f6;font-size:9px;pointer-events:none}
+.blast-game-bottom{position:relative;z-index:3;padding-bottom:0!important}
+.blast-question-panel small{display:block!important}
+@media(max-width:390px){.blast-game{padding-bottom:128px!important}.blast-player-ship{width:180px!important;height:120px!important;bottom:8px!important}.blast-ship-hint{bottom:0}.blast-field{min-height:260px!important}}
 </style></body></html>
