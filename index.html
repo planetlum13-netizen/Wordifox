@@ -462,15 +462,15 @@ function blastDraw(){
  blastAsteroids.forEach((a,i)=>{
   const el=document.createElement("button");el.type="button";el.className="blast-asteroid"+(a.bonus?" blast-bonus":"");el.setAttribute("aria-label",a.text);
   if(a.bonus)el.innerHTML=blastMagicCreature(a.bonusType);else{el.innerHTML=blastRockArt(i+1)+'<span class="blast-asteroid-label"></span>';el.querySelector(".blast-asteroid-label").textContent=a.text}
-  const size=a.bonus?58:Math.min(112,Math.max(78,w*.25)),maxX=Math.max(0,w-size),maxY=Math.max(0,h-size);
+  const size=a.bonus?88:Math.min(112,Math.max(78,w*.25)),height=a.bonus?104:size,maxX=Math.max(0,w-size),maxY=Math.max(0,h-height);
   const x=Math.random()*maxX,y=Math.random()*maxY;
-  el.style.width=size+"px";el.style.height=size+"px";el.style.left=x+"px";el.style.top=y+"px";
+  el.style.width=size+"px";el.style.height=height+"px";el.style.left=x+"px";el.style.top=y+"px";
   el.addEventListener("click",()=>blastHit(a,el));field.appendChild(el);
-  items.push({el,x,y,vx:(Math.random()*.9+.35)*(Math.random()<.5?-1:1),vy:(Math.random()*.75+.3)*(Math.random()<.5?-1:1),size});
+  items.push({el,x,y,vx:(Math.random()*.9+.35)*(Math.random()<.5?-1:1),vy:(Math.random()*.75+.3)*(Math.random()<.5?-1:1),size,height});
  });
  blastMotionItems=items;blastMotionLast=0;
  const step=t=>{if(!field.isConnected){blastStopMotion();return}if(!blastMotionLast)blastMotionLast=t;const dt=Math.min(32,t-blastMotionLast)/16.67;blastMotionLast=t;const fw=field.clientWidth,fh=field.clientHeight;
-  for(const p of blastMotionItems){if(Date.now()<blastFreezeUntil)continue;p.x+=p.vx*dt;p.y+=p.vy*dt;const mx=Math.max(0,fw-p.size),my=Math.max(0,fh-p.size);if(p.x<0||p.x>mx){p.vx*=-1;p.x=Math.max(0,Math.min(mx,p.x))}if(p.y<0||p.y>my){p.vy*=-1;p.y=Math.max(0,Math.min(my,p.y))}p.el.style.left=p.x+"px";p.el.style.top=p.y+"px"}
+  for(const p of blastMotionItems){if(Date.now()<blastFreezeUntil)continue;p.x+=p.vx*dt;p.y+=p.vy*dt;const mx=Math.max(0,fw-p.size),my=Math.max(0,fh-p.height);if(p.x<0||p.x>mx){p.vx*=-1;p.x=Math.max(0,Math.min(mx,p.x))}if(p.y<0||p.y>my){p.vy*=-1;p.y=Math.max(0,Math.min(my,p.y))}p.el.style.left=p.x+"px";p.el.style.top=p.y+"px"}
   blastMotionFrame=requestAnimationFrame(step);
  };
  blastMotionFrame=requestAnimationFrame(step);
@@ -1257,6 +1257,20 @@ h2{margin:0 0 9px}
 .blast-result-cat{width:180px;height:135px;margin:0 auto 8px}
 .blast-result-cat .blast-ship-svg{width:180px;height:135px}
 .blast-tutorial-art{height:220px;overflow:hidden;background:linear-gradient(145deg,#123b46,#0b2039);border:1px solid #e4c66d66;padding:0;display:block;position:relative}.blast-tutorial-space{height:100%;position:relative;overflow:hidden;background:radial-gradient(ellipse at 68% 48%,#28556a 0,#16374b 38%,#0a1c35 78%)}.blast-tutorial-space:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.6px),radial-gradient(#b8e9ff 1px,transparent 1.7px);background-size:47px 39px,71px 63px;background-position:5px 8px,23px 15px;opacity:.65}.blast-tutorial-label{position:absolute;z-index:3;top:15px;left:18px;color:#d4edf7;font-size:9px;font-weight:900;letter-spacing:2px}.blast-tutorial-word{position:absolute;z-index:3;top:48px;left:18px;padding:9px 16px;border-radius:10px;background:#f5fbff;color:#17364c;font-weight:950;font-size:17px;box-shadow:0 5px 18px #0005}.blast-tutorial-asteroid{position:absolute;width:118px;height:110px;right:13%;top:43px;filter:drop-shadow(0 0 13px #8bdcff66);animation:blastFloat 4s ease-in-out infinite}.blast-tutorial-ship{position:absolute;left:10%;bottom:4px;width:135px;height:105px;filter:drop-shadow(0 0 12px #63caff88);transform:rotate(-8deg)}.blast-tutorial-ship .blast-ship-svg{width:100%;height:100%}.blast-tutorial-beam{position:absolute;z-index:2;left:30%;bottom:64px;width:45%;height:3px;transform:rotate(-14deg);transform-origin:left center;background:linear-gradient(90deg,#ffdf85,#fff,transparent);box-shadow:0 0 9px #aeeaff}.blast-tutorial-caption{position:absolute;right:16px;bottom:13px;color:#a9d8e9;font-size:8px;letter-spacing:1.6px}.blast-tutorial-art-2 .blast-tutorial-asteroid{filter:drop-shadow(0 0 17px #76edb0)}.blast-tutorial-art-3 .blast-tutorial-word{background:#dff8e9;color:#17633e}.blast-tutorial-art-4 .blast-tutorial-word{background:#ffe9a7;color:#714d12}.blast-tutorial-art-5 .blast-tutorial-asteroid{filter:drop-shadow(0 0 20px #ffc96a)}.blast-tutorial-art-5 .blast-tutorial-beam{background:linear-gradient(90deg,#ffb94e,#fff4bd,transparent)}
+/* Distinct illustrated environments for each tutorial step */
+.blast-tutorial-art-0 .blast-tutorial-space{background:radial-gradient(ellipse at 78% 22%,#4b668c 0,#263c68 22%,transparent 48%),linear-gradient(145deg,#102b55,#080f2b 72%)}
+.blast-tutorial-art-1 .blast-tutorial-space{background:radial-gradient(ellipse at 20% 75%,#1d827e 0,transparent 42%),linear-gradient(125deg,#0d4654,#102b49 58%,#15204a)}
+.blast-tutorial-art-2 .blast-tutorial-space{background:radial-gradient(circle at 76% 45%,#286b57 0,transparent 40%),linear-gradient(145deg,#092f3d,#123d43 55%,#0b2137)}
+.blast-tutorial-art-3 .blast-tutorial-space{background:radial-gradient(ellipse at 50% 100%,#b77a34 0,transparent 45%),linear-gradient(145deg,#573b38,#26354d 58%,#15213c)}
+.blast-tutorial-art-4 .blast-tutorial-space{background:radial-gradient(circle at 70% 20%,#8261a8 0,transparent 38%),linear-gradient(135deg,#312957,#17284d 58%,#0b1c39)}
+.blast-tutorial-art-5 .blast-tutorial-space{background:radial-gradient(ellipse at 78% 52%,#a65a30 0,transparent 40%),linear-gradient(145deg,#633c2c,#26334c 58%,#101d38)}
+.blast-tutorial-art-0 .blast-tutorial-space:after,.blast-tutorial-art-1 .blast-tutorial-space:after,.blast-tutorial-art-2 .blast-tutorial-space:after,.blast-tutorial-art-3 .blast-tutorial-space:after,.blast-tutorial-art-4 .blast-tutorial-space:after,.blast-tutorial-art-5 .blast-tutorial-space:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5}
+.blast-tutorial-art-0 .blast-tutorial-space:after{background:radial-gradient(circle at 80% 75%,#9db8d9 0 23px,transparent 24px),radial-gradient(circle at 57% 18%,#fff 0 2px,transparent 3px)}
+.blast-tutorial-art-1 .blast-tutorial-space:after{background:repeating-linear-gradient(30deg,transparent 0 27px,#8ce8e022 28px 29px),radial-gradient(ellipse at 80% 25%,#8ce8e0 0 12px,transparent 13px)}
+.blast-tutorial-art-2 .blast-tutorial-space:after{background:radial-gradient(circle at 83% 18%,#a6f5c8 0 3px,transparent 4px),radial-gradient(circle at 20% 25%,#a6f5c8 0 2px,transparent 3px),linear-gradient(115deg,transparent 45%,#8cf0b522 46% 47%,transparent 48%)}
+.blast-tutorial-art-3 .blast-tutorial-space:after{background:repeating-linear-gradient(0deg,transparent 0 24px,#ffd88b18 25px 26px),linear-gradient(110deg,transparent 60%,#ffc56b22 61% 62%,transparent 63%)}
+.blast-tutorial-art-4 .blast-tutorial-space:after{background:radial-gradient(ellipse at 80% 75%,#bd9cff55 0 38px,transparent 40px),repeating-linear-gradient(90deg,transparent 0 35px,#c9a8ff12 36px 37px)}
+.blast-tutorial-art-5 .blast-tutorial-space:after{background:radial-gradient(circle at 82% 23%,#ffd17a 0 4px,transparent 5px),radial-gradient(circle at 65% 80%,#ffb35b 0 3px,transparent 4px),linear-gradient(125deg,transparent 42%,#ffbc6525 43% 44%,transparent 45%)}
 .blast-settings-card{background:#ffffff13;border-color:#e4c66d66}
 .blast-menu-icon,.blast-head-icon{border-color:#e4c66d77}
 .blast-field{border-color:#e4c66d55;background:#123d3a55}
