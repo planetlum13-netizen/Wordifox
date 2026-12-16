@@ -153,6 +153,21 @@ h1{font-size:clamp(26px,5vw,36px);line-height:1.12;letter-spacing:-1px;margin:7p
 .blast-mode-option{appearance:none;border:1px solid #78b9d5;border-radius:14px;padding:12px 14px;background:linear-gradient(145deg,#102c4cdd,#1b4964dd);color:#eaf8ff;text-align:left;display:flex;flex-direction:column;gap:4px;box-shadow:0 5px 16px #00182b55}
 .blast-mode-option b{font-size:14px;color:#fff}.blast-mode-option span{font-size:11px;line-height:1.35;color:#c5e7f6}
 .blast-mode-option.is-selected{border:2px solid #ffe18a;background:linear-gradient(145deg,#254c68,#28647a);box-shadow:0 0 0 2px #ffd66c44,0 0 18px #65d9ff66}
+
+.block-home,.block-over{max-width:520px;margin:8vh auto;text-align:center;padding:24px}.block-logo,.block-trophy{font-size:58px}.block-best{margin-top:24px;color:var(--muted);font-weight:800}
+.block-play{max-width:540px;margin:0 auto;padding:10px 8px 26px;color:#f5fbff}.block-hud{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:900}.block-hud b{background:#ffffff18;padding:8px 12px;border-radius:20px}.block-pause{border:0;border-radius:12px;padding:8px 13px;background:#ffffff20;color:white;font-size:20px}.block-goal{text-align:center;color:#c5d8e6;font-size:12px;margin:12px 0}
+.block-grid-new{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;width:min(100%,430px);margin:14px auto;padding:9px;border-radius:17px;background:#071a2d;border:1px solid #ffffff22;touch-action:pan-y}
+.block-cell-new{aspect-ratio:1;min-width:0;border:1px solid #ffffff10;border-radius:5px;background:#34404d;padding:0;transition:transform .12s,background .12s}.block-cell-new.occupied{border-color:#ffffff75;box-shadow:inset 0 2px 4px #ffffff55,0 2px 4px #0005}.block-cell-new.c-green{background:linear-gradient(145deg,#65d49b,#178253)}.block-cell-new.c-red{background:linear-gradient(145deg,#ff858d,#bd354c)}.block-cell-new.c-blue{background:linear-gradient(145deg,#79baff,#286bb5)}.block-cell-new.c-cyan{background:linear-gradient(145deg,#8de9ef,#2698ad)}.block-cell-new.c-pink{background:linear-gradient(145deg,#ffabd2,#c94c91)}.block-cell-new.c-purple{background:linear-gradient(145deg,#c7a2ff,#7750b9)}
+.block-cell-new.preview{background:#7de5a8!important;box-shadow:0 0 12px #7de5a8;transform:scale(.94)}.block-cell-new.invalid{background:#f36b75!important;box-shadow:0 0 10px #f36b75}
+.block-progress{display:flex;justify-content:center;gap:8px;margin:12px}.block-progress span{width:9px;height:9px;border-radius:50%;background:#627080}.block-progress span.active{background:#f5cf76;box-shadow:0 0 9px #f5cf76}
+.block-piece-caption{text-align:center;color:#d0dfeb;font-size:12px;margin:15px 0 10px}.block-tray{display:flex;justify-content:space-evenly;align-items:flex-end;gap:8px;max-width:450px;margin:auto}.block-piece{background:#ffffff12;border:1px solid #ffffff30;border-radius:13px;color:white;padding:9px 5px;min-width:0;flex:1;touch-action:none}.block-piece.chosen{outline:2px solid #f5cf76;background:#ffffff22}.block-piece.dragging{opacity:.55}.block-piece>span{display:grid;grid-template-columns:repeat(4,13px);grid-template-rows:repeat(4,13px);gap:3px;justify-content:center;min-height:61px;align-content:center}.block-piece i{background:var(--piece-color);border-radius:3px;box-shadow:inset 0 1px 2px #ffffff88}.block-piece small{display:block;font-size:10px;margin-top:6px;color:#d7e3ed}
+.block-bottom{display:flex;align-items:center;justify-content:space-between;margin:18px 4px;color:#d9e7f2;font-size:12px}.block-float{position:fixed;top:44%;left:50%;transform:translate(-50%,-50%);z-index:100000;background:#f5cf76;color:#25364a;padding:12px 20px;border-radius:22px;font-weight:950;box-shadow:0 8px 24px #0005;animation:blockPop 1.2s ease both}@keyframes blockPop{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}20%,75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-65%) scale(.9)}}
+.block-question-screen{min-height:72vh;display:grid;place-items:center;padding:18px}.block-question-card{width:min(100%,480px);background:#fffefa;color:#24372c;border-radius:24px;padding:25px;box-shadow:0 18px 50px #0003;text-align:center;animation:blockSlide .45s ease both}.block-question-card h2{font-size:32px}.block-written{width:100%;padding:14px;border:1px solid #d6dfd8;border-radius:12px;margin:12px 0;font-size:17px}.block-good{color:#16834f;font-size:20px}@keyframes blockSlide{from{opacity:0;transform:translateY(-45px)}to{opacity:1;transform:translateY(0)}}
+.block-pause-cover{position:absolute;inset:0;z-index:1000;background:#071a2deF;display:grid;place-items:center;padding:24px}.block-pause-cover>div{width:min(100%,350px);text-align:center}.block-settings{max-width:520px;margin:auto;padding:16px}.block-settings h3{margin-top:4px}.block-settings>label:not(.block-toggle){display:grid;gap:6px;margin:14px 0;font-weight:700}.block-settings select{padding:11px;border:1px solid var(--line);border-radius:10px;background:white}.block-toggle{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.block-toggle input{width:18px;height:18px;accent-color:#28794f}
+.block-final-score{font-size:52px;font-weight:950;color:#d6a64d;margin:12px}
+:root{--bc-green:#3cbd7d;--bc-red:#e85b68;--bc-blue:#579be5;--bc-cyan:#54c6d1;--bc-pink:#e77fb5;--bc-purple:#a77be8}
+@media(max-width:390px){.block-grid-new{gap:3px;padding:6px}.block-piece>span{grid-template-columns:repeat(4,11px);grid-template-rows:repeat(4,11px);gap:2px}.block-piece{padding:7px 3px}}
+
 </style><style id="study-bottom-feedback-style">
 .study-screen{position:relative;padding-bottom:150px!important}
 .study-feedback-bottom{position:absolute;left:0;right:0;bottom:0;z-index:20;padding:16px 18px calc(16px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;box-shadow:0 -8px 28px #0002;text-align:center;animation:studyBottomIn .18s ease-out}
@@ -346,68 +361,128 @@ function matchFinish(win,giveUp){
   $("matchRetry").onclick=()=>matchRound();$("matchExit").onclick=()=>{closeActivity();navigate("games")};
  }
 }
-let blocks=Array.from({length:8},()=>Array(8).fill(0)),piece=null,blockQ=null;
+const BLOCK_COLORS=["green","red","blue","cyan","pink","purple"];
+const BLOCK_SHAPES=[
+ {id:"single",name:"Квадрат",cells:[[0,0]],size:1,small:true},
+ {id:"dominoH",name:"Домино",cells:[[0,0],[1,0]],size:2,small:true},
+ {id:"dominoV",name:"Домино",cells:[[0,0],[0,1]],size:2,small:true},
+ {id:"triH",name:"Тромино",cells:[[0,0],[1,0],[2,0]],size:3,small:true},
+ {id:"triV",name:"Тромино",cells:[[0,0],[0,1],[0,2]],size:3,small:true},
+ {id:"triL1",name:"Уголок",cells:[[0,0],[0,1],[1,1]],size:3,small:true},
+ {id:"triL2",name:"Уголок",cells:[[0,0],[1,0],[0,1]],size:3,small:true},
+ {id:"triL3",name:"Уголок",cells:[[0,0],[1,0],[1,1]],size:3,small:true},
+ {id:"triL4",name:"Уголок",cells:[[1,0],[0,1],[1,1]],size:3,small:true},
+ {id:"square",name:"Квадрат 2×2",cells:[[0,0],[1,0],[0,1],[1,1]],size:4},
+ {id:"lineH",name:"Линия",cells:[[0,0],[1,0],[2,0],[3,0]],size:4},
+ {id:"lineV",name:"Линия",cells:[[0,0],[0,1],[0,2],[0,3]],size:4},
+ {id:"L1",name:"L-тетромино",cells:[[0,0],[0,1],[0,2],[1,2]],size:4},
+ {id:"L2",name:"L-тетромино",cells:[[1,0],[1,1],[0,2],[1,2]],size:4},
+ {id:"L3",name:"L-тетромино",cells:[[0,0],[1,0],[1,1],[1,2]],size:4},
+ {id:"L4",name:"L-тетромино",cells:[[0,0],[1,0],[0,1],[0,2]],size:4},
+ {id:"S1",name:"S-тетромино",cells:[[1,0],[2,0],[0,1],[1,1]],size:4},
+ {id:"S2",name:"S-тетромино",cells:[[0,0],[0,1],[1,1],[1,2]],size:4},
+ {id:"Z1",name:"Z-тетромино",cells:[[0,0],[1,0],[1,1],[2,1]],size:4},
+ {id:"Z2",name:"Z-тетромино",cells:[[1,0],[0,1],[1,1],[0,2]],size:4},
+ {id:"T1",name:"T-тетромино",cells:[[0,0],[1,0],[2,0],[1,1]],size:4},
+ {id:"T2",name:"T-тетромино",cells:[[0,0],[0,1],[1,1],[0,2]],size:4},
+ {id:"T3",name:"T-тетромино",cells:[[1,0],[0,1],[1,1],[2,1]],size:4},
+ {id:"T4",name:"T-тетромино",cells:[[1,0],[0,1],[1,1],[1,2]],size:4}
+];
+let blocks=Array.from({length:10},()=>Array(8).fill(null)),blockSet=[],blockPlaced=0,blockSelected=-1,blockDrag=null,blockCombo=0,blockPaused=false,blockSettingsOpen=false;
+const blockDefaults={questionType:"choice",images:true,answerLanguage:"ru",oneAnswer:true,repeat:false,speech:false,sound:true,noAI:true};
+function blockPrefs(){return {...blockDefaults,...(state.blockSettings||{})}}
+function blockStore(){try{localStorage.setItem("wordifox-block-save",JSON.stringify({blocks,blockSet,blockPlaced,score:game.score,combo:blockCombo,mode:game.blockMode,settings:blockPrefs()}))}catch(e){}}
+function blockLoad(){try{return JSON.parse(localStorage.getItem("wordifox-block-save")||"null")}catch(e){return null}}
+function blockHasSaved(){const d=blockLoad();return !!(d&&d.blocks&&d.blocks.length===10&&d.mode)}
+function blockTone(){if(!blockPrefs().sound)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=520;o.type="sine";g.gain.value=.035;o.start();o.stop(c.currentTime+.075);o.onended=()=>c.close()}catch(e){}}
+function blockHaptic(strong=false){if(navigator.vibrate)navigator.vibrate(strong?[35,25,55]:18)}
 function blockRound(){
- blocks=Array.from({length:8},()=>Array(8).fill(0));piece=null;game.blockMode=null;game.blockRows=0;game.blockWords=bank().map(x=>x.word).filter(Boolean).slice(0,20);
- openActivity("Блоки · Зимний лес",'<div class="block-intro"><h2>Выбери режим</h2><p>Собирай слова из букв или соединяй термины с переводами.</p><div class="grid2"><button class="mode-card" id="blockWordMode">🔤<b>Слово</b><small>Собирай английское слово по буквам</small></button><button class="mode-card" id="blockPairMode">🎁<b>Пары</b><small>Собирай рядом термин и перевод</small></button></div></div>');
- $("blockWordMode").onclick=()=>startBlocksMode("word");$("blockPairMode").onclick=()=>startBlocksMode("pairs");
+ const saved=blockLoad(),has=blockHasSaved();
+ openActivity("Блоки · Зимний лес",'<div class="block-home"><div class="block-logo">❄</div><h2>Блоки</h2><p>Размещай фигуры, заполняй строки и столбцы, отвечай на вопросы и набирай очки.</p><button class="btn gold start-wide" id="blockStart">'+(has?"Продолжить":"Играть")+'</button><button class="btn ghost start-wide" id="blockSettings">Настройки</button>'+(has?'<button class="btn ghost start-wide" id="blockNew">Начать заново</button>':'')+'<div class="block-best">Рекорд: '+(Number(state.blockRecord)||0)+' очков</div></div>');
+ $("blockStart").onclick=()=>has?blockResume(saved):blockNewGame();
+ $("blockSettings").onclick=blockShowSettings;
+ if(has)$("blockNew").onclick=()=>{if(confirm("Начать новую игру? Текущий прогресс будет сброшен.")){localStorage.removeItem("wordifox-block-save");blockNewGame()}};
 }
-function startBlocksMode(mode){
- game.blockMode=mode;blocks=Array.from({length:8},()=>Array(8).fill(0));piece=null;const picked=bank()[Math.floor(Math.random()*bank().length)];game.blockTarget=picked?.item||picked||null;game.blockRows=0;game.blockLetterIndex=0;game.blockUnlocked=false;game.score=0;game.blockEarned=0;game.blockLevel=1;
- openActivity("Блоки · "+(mode==="word"?"Слово":"Пары"),'<div class="game-topline"><span>🌲 ЗИМНИЙ ЛЕС</span><span class="tag" id="blockScore">0 очков</span></div><div class="panel block-target"><b>Цель: '+(mode==="word"?"слово":"пара")+'</b><p id="blockTarget">'+esc(mode==="word"?(game.blockTarget?.word||""):((game.blockTarget?.word||"")+" — "+(game.blockTarget?.translation||"")))+'</p><button class="audio" id="blockAudio">🔊</button></div><div id="blockQuestionPanel"></div><div id="gameAnswers" class="answers"></div><div class="block-grid" id="blockGrid"></div><div class="pieces" id="pieces"></div><div class="block-controls"><button class="round-control" id="blockLeft">←</button><button class="round-control" id="blockRotate">↻</button><button class="round-control" id="blockRight">→</button></div><p class="muted" id="blockHint">Ответь на вопрос, чтобы получить фигуры.</p>');
- $("blockAudio").onclick=()=>speak(game.blockTarget?.word||"");drawBlocks();askBlockForPieces();
+function blockShowSettings(){
+ const p=blockPrefs();
+ openActivity("Блоки · Настройки",'<div class="block-settings"><h3>Вопросы</h3><label>Тип вопросов<select id="bsType"><option value="choice">С выбором ответа</option><option value="written">Письменные</option><option value="both">Оба типа</option></select></label><label>Язык ответов<select id="bsLang"><option value="ru">Русский</option><option value="en">Английский</option></select></label><label class="block-toggle"><input id="bsImages" type="checkbox"> Изображения</label><label class="block-toggle"><input id="bsOne" type="checkbox"> Требуется только 1 ответ</label><label class="block-toggle"><input id="bsRepeat" type="checkbox"> Повторять ввод правильных ответов</label><label class="block-toggle"><input id="bsSpeech" type="checkbox"> Озвучивать вопросы</label><label class="block-toggle"><input id="bsSound" type="checkbox"> Звуковые эффекты</label><label class="block-toggle"><input id="bsAI" type="checkbox"> Отключить функции ИИ</label><button class="btn gold start-wide" id="bsSave">Сохранить</button><button class="btn ghost start-wide" id="bsReset">Сбросить игру и рекорд</button><button class="btn ghost start-wide" id="bsBack">Назад</button></div>');
+ $("bsType").value=p.questionType;$("bsLang").value=p.answerLanguage;
+ [["bsImages","images"],["bsOne","oneAnswer"],["bsRepeat","repeat"],["bsSpeech","speech"],["bsSound","sound"],["bsAI","noAI"]].forEach(([id,k])=>$(id).checked=!!p[k]);
+ $("bsSave").onclick=()=>{state.blockSettings={questionType:$("bsType").value,answerLanguage:$("bsLang").value,images:$("bsImages").checked,oneAnswer:$("bsOne").checked,repeat:$("bsRepeat").checked,speech:$("bsSpeech").checked,sound:$("bsSound").checked,noAI:$("bsAI").checked};save();blockRound()};
+ $("bsReset").onclick=()=>{if(confirm("Удалить сохранённую игру и рекорд?")){localStorage.removeItem("wordifox-block-save");state.blockRecord=0;save();blockRound()}};
+ $("bsBack").onclick=blockRound;
 }
-function askBlockForPieces(){
- game.blockUnlocked=false;piece=null;const q=makeQuestion();game.blockQuestion=q;
- const el=$("blockQuestionPanel");if(!el)return;el.innerHTML=questionUI(q,"ОТВЕТЬ ПРАВИЛЬНО, ЧТОБЫ ПОЛУЧИТЬ БЛОКИ");
- $("qAudio").onclick=()=>speak(q.word);
- answerButtons(q,(a,b)=>{if(a===q.answer){b.classList.add("good");game.blockUnlocked=true;game.score+=10;$("blockScore").textContent=game.score+" очков";$("blockHint").textContent="Фигуры открыты. Размести фигуру на поле.";drawPieces()}else{b.classList.add("bad");$("blockHint").textContent="Не получилось. Попробуй ещё раз."}});
+function blockNewGame(){
+ blocks=Array.from({length:10},()=>Array(8).fill(null));blockSet=[];blockPlaced=0;blockSelected=-1;blockCombo=0;game.score=0;game.blockMode="poly";blockPaused=false;
+ blockNextSet();blockRender();blockStore();
 }
-function drawBlocks(){
- const g=$("blockGrid");if(!g)return;
- g.innerHTML=blocks.flatMap((r,y)=>r.map((v,x)=>'<button class="block-cell '+(v?"filled":"")+'" data-cell="'+y+","+x+'">'+(typeof v==="string"?esc(v):"")+'</button>')).join("");
- g.querySelectorAll("[data-cell]").forEach(b=>b.onclick=()=>{
-  if(!piece||!game.blockUnlocked)return;const [y,x]=b.dataset.cell.split(",").map(Number);
-  if(piece.some(([dx,dy])=>!blocks[y+dy]||x+dx<0||x+dx>=8||blocks[y+dy][x+dx]))return toast("Фигура сюда не помещается");
-  const shape=piece.map(([dx,dy])=>[x+dx,y+dy]);shape.forEach(([xx,yy],i)=>{
-   let value="▧";
-   if(game.blockMode==="word"){const word=(game.blockTarget?.word||"WORD").toUpperCase();value=word[game.blockLetterIndex%word.length];game.blockLetterIndex++}
-   else value=(i%2===0)?(game.blockTarget?.word||"word"):(game.blockTarget?.translation||"meaning");
-   blocks[yy][xx]=value;
-  });
-  piece=null;game.blockUnlocked=false;let cleared=0;
-  for(let row=0;row<8;row++){
-   const line=blocks[row];
-   if(game.blockMode==="word"){
-    const target=(game.blockTarget?.word||"").toUpperCase();
-    const joined=line.map(v=>typeof v==="string"?v:"").join("");
-    if(target&&joined.includes(target)){blocks[row].fill(0);cleared++;game.score+=100}
-   }else{
-    for(let col=0;col<7;col++){if(line[col]&&(line[col]===game.blockTarget?.word||line[col]===game.blockTarget?.translation)&&line[col+1]&&(line[col]!==line[col+1])){line[col]=0;line[col+1]=0;cleared++;game.score+=150;col++}}
-   }
-   if(blocks[row].every(Boolean)){blocks[row].fill(0);cleared++;game.score+=game.blockMode==="word"?100:150}
-  }
-  for(let col=0;col<8;col++){const keep=[];for(let row=7;row>=0;row--)if(blocks[row][col])keep.push(blocks[row][col]);for(let row=7;row>=0;row--)blocks[row][col]=keep[7-row]||0}
-  if(cleared){game.blockRows+=cleared;$("blockHint").textContent=game.blockMode==="word"?"Слово собрано! +100":"Пара найдена! +150";if(game.blockRows>=5){game.blockRows=0;game.blockLevel=(game.blockLevel||1)+1;toast("Уровень "+game.blockLevel+"! Скорость +10%")}}
-  $("blockScore").textContent=game.score+" очков";drawBlocks();askBlockForPieces();drawPieces();
-  const earned=Math.floor(game.score/500);if(earned>(game.blockEarned||0)){state.snowflakes+=earned-(game.blockEarned||0);game.blockEarned=earned;save()}
+function blockResume(d){
+ blocks=d.blocks;blockSet=d.blockSet||[];blockPlaced=d.blockPlaced||0;game.score=d.score||0;blockCombo=d.combo||0;game.blockMode="poly";blockPaused=false;blockRender();
+}
+function blockPickSet(){
+ const small=BLOCK_SHAPES.filter(x=>x.small),large=BLOCK_SHAPES.filter(x=>!x.small);
+ const out=[];while(out.length<3){const pool=Math.random()<.6?small:large;const item=pool[Math.floor(Math.random()*pool.length)];if(out.filter(x=>x.size===4).length===2&&item.size===4)continue;out.push({...item,color:BLOCK_COLORS[Math.floor(Math.random()*BLOCK_COLORS.length)]})}
+ return out;
+}
+function blockNextSet(){
+ blockSet=blockPlaced===0?[BLOCK_SHAPES[0],BLOCK_SHAPES[1],BLOCK_SHAPES[3]].map(x=>({...x,color:BLOCK_COLORS[Math.floor(Math.random()*BLOCK_COLORS.length)]})):blockPickSet();
+ blockPlaced=0;blockSelected=-1;blockRender();
+}
+function blockCanPlace(shape,x,y,grid=blocks){return shape.cells.every(([dx,dy])=>grid[y+dy]&&x+dx>=0&&x+dx<8&&!grid[y+dy][x+dx])}
+function blockAnyMove(set=blockSet,grid=blocks){return set.some(sh=>{for(let y=0;y<10;y++)for(let x=0;x<8;x++)if(blockCanPlace(sh,x,y,grid))return true;return false})}
+function blockRender(){
+ const el=$("activityBody");if(!el)return;
+ el.innerHTML='<div class="block-play"><div class="block-hud"><span>❄ БЛОКИ</span><b id="blockScore">'+game.score+' очков</b><button id="blockPause" class="block-pause">Ⅱ</button></div><div class="block-goal">Заполняй целые строки и столбцы</div><div class="block-grid-new" id="blockGridNew">'+blocks.map((row,y)=>row.map((v,x)=>'<button class="block-cell-new '+(v?'occupied c-'+(v.color||"green"):'')+'" data-bx="'+x+'" data-by="'+y+'"></button>').join("")).join("")+'</div><div class="block-progress"><span class="'+(blockPlaced>0?'active':'')+'"></span><span class="'+(blockPlaced>1?'active':'')+'"></span><span class="'+(blockPlaced>2?'active':'')+'"></span></div><div class="block-piece-caption">Выбери фигуру и перетащи её на поле</div><div class="block-tray" id="blockTray">'+blockSet.map((sh,i)=>'<button class="block-piece '+(blockSelected===i?'chosen':'')+'" data-piece="'+i+'" style="--piece-color:var(--bc-'+sh.color+')"><span>'+sh.cells.map(([x,y])=>'<i style="grid-column:'+(x+1)+';grid-row:'+(y+1)+'"></i>').join("")+'</span><small>'+sh.name+'</small></button>').join("")+'</div><div class="block-bottom"><button class="btn ghost" id="blockHome">Выйти</button><span>Комбо ×'+Math.max(1,blockCombo)+'</span></div></div>';
+ $("blockPause").onclick=blockPauseShow;$("blockHome").onclick=()=>{blockStore();blockRound()};
+ el.querySelectorAll("[data-piece]").forEach(btn=>{
+  btn.addEventListener("pointerdown",e=>{const i=Number(btn.dataset.piece);if(!blockSet[i])return;blockSelected=i;blockDrag={i,x:0,y:0};btn.setPointerCapture?.(e.pointerId);btn.classList.add("dragging")});
+  btn.addEventListener("pointerup",e=>{if(!blockDrag)return;const target=document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-bx]");if(target)blockTryPlace(Number(target.dataset.bx),Number(target.dataset.by),blockSet[blockDrag.i]);blockDrag=null});
+  btn.onclick=()=>{if(blockDrag)return;blockSelected=Number(btn.dataset.piece);blockRender()};
+ });
+ el.querySelectorAll("[data-bx]").forEach(cell=>{
+  cell.addEventListener("pointerenter",()=>{if(blockDrag)blockPreview(Number(cell.dataset.bx),Number(cell.dataset.by),blockSet[blockDrag.i])});
+  cell.onclick=()=>{const i=blockSelected>=0?blockSelected:blockDrag?.i;if(i==null||!blockSet[i])return;blockTryPlace(Number(cell.dataset.bx),Number(cell.dataset.by),blockSet[i])};
  });
 }
-
+function blockPreview(x,y,shape){
+ const cells=document.querySelectorAll("[data-bx]");cells.forEach(c=>c.classList.remove("preview","invalid"));
+ const ok=blockCanPlace(shape,x,y);shape.cells.forEach(([dx,dy])=>{const c=document.querySelector('[data-bx="'+(x+dx)+'"][data-by="'+(y+dy)+'"]');if(c)c.classList.add(ok?"preview":"invalid")});
+}
+function blockTryPlace(x,y,shape){
+ if(!shape||!blockCanPlace(shape,x,y)){blockPreview(x,y,shape||{cells:[]});toast("Здесь фигура не помещается");return}
+ shape.cells.forEach(([dx,dy])=>blocks[y+dy][x+dx]={color:shape.color});
+ game.score+=shape.size*10;blockPlaced++;blockSelected=-1;blockTone();
+ const rows=[],cols=[];for(let yy=0;yy<10;yy++)if(blocks[yy].every(Boolean))rows.push(yy);for(let xx=0;xx<8;xx++)if(blocks.every(row=>row[xx]))cols.push(xx);
+ const count=rows.length+cols.length;
+ if(count){blockCombo++;const lineBonus=100*count*count*Math.max(1,blockCombo);game.score+=lineBonus;rows.forEach(y=>blocks[y].fill(null));cols.forEach(x=>blocks.forEach(row=>row[x]=null));blockHaptic();blockToast("+ "+lineBonus+" · "+count+" линии"+(blockCombo>1?" · Комбо ×"+blockCombo:""))}
+ else blockCombo=0;
+ const earned=Math.floor(game.score/500);if(earned>(game.blockEarned||0)){state.snowflakes+=earned-(game.blockEarned||0);game.blockEarned=earned}
+ if(blockPlaced>=3){blockStore();blockRender();blockAskQuestion();return}
+ if(blockSet.every(x=>x===null)||!blockSet.some(Boolean)){blockNextSet()}
+ if(!blockAnyMove()){blockFinish();return}
+ blockStore();blockRender();
+}
+function blockToast(t){const old=$("blockFloat");if(old)old.remove();const n=document.createElement("div");n.id="blockFloat";n.className="block-float";n.textContent=t; $("activityBody").appendChild(n);setTimeout(()=>n.remove(),1250)}
+function blockAskQuestion(){
+ const q=makeQuestion(),p=blockPrefs(),type=p.questionType==="both"?(Math.random()<.5?"choice":"written"):p.questionType;
+ openActivity("Блоки · Вопрос",'<div class="block-question-screen"><div class="block-question-card"><div class="eyebrow">ТРОЙКА ФИГУР УСТАНОВЛЕНА</div><h2>'+esc(q.word)+'</h2>'+(p.speech?'<button class="btn soft" id="blockSpeak">Прослушать</button>':'')+(type==="choice"?'<div id="blockQAnswers" class="answers">'+q.opts.map(a=>'<button class="answer" data-banswer="'+esc(a)+'">'+esc(a)+'</button>').join("")+'</div>':'<input id="blockWritten" class="block-written" placeholder="Введи перевод"><button class="btn gold start-wide" id="blockSubmit">Ответить</button>')+'<p id="blockQFeedback"></p></div></div>');
+ if(p.speech)$("blockSpeak").onclick=()=>speak(q.word);
+ const check=(a)=>{const correct=String(a).trim().toLowerCase()===String(q.answer).trim().toLowerCase();if(correct){game.score+=50;state.correct++;if(q.item){q.item.mastery=Math.min(5,(q.item.mastery||0)+1);if(q.item.mastery>=5&&!q.item.snowflakeAwarded){q.item.snowflakeAwarded=true;state.snowflakes++}}$("blockQFeedback").innerHTML='<b class="block-good">✓ Верно! +50</b>';blockTone();blockHaptic();save();setTimeout(()=>{blockNextSet();blockRender();blockStore()},1100)}else{ $("blockQFeedback").textContent=p.repeat?'Неверно. Правильный ответ: '+q.answer+'. Введи его, чтобы продолжить.':'Неверно. Следующая тройка будет без бонуса.';if(p.repeat){if(type==="written")$("blockWritten").value=q.answer;else{const input=document.createElement("input");input.className="block-written";input.id="blockRetry";input.placeholder="Введи правильный ответ";$("blockQFeedback").appendChild(input);const btn=document.createElement("button");btn.className="btn gold start-wide";btn.textContent="Проверить";btn.onclick=()=>{if(input.value.trim().toLowerCase()===q.answer.toLowerCase()){game.score+=50;setTimeout(()=>{blockNextSet();blockRender();blockStore()},700);$("blockQFeedback").textContent="✓ Верно! +50"}else $("blockQFeedback").textContent="Попробуй ещё раз."};$("blockQFeedback").appendChild(btn)}}else setTimeout(()=>{blockNextSet();blockRender();blockStore()},1000)}};
+ if(type==="choice")document.querySelectorAll("[data-banswer]").forEach(btn=>btn.onclick=()=>{document.querySelectorAll("[data-banswer]").forEach(x=>x.disabled=true);check(btn.dataset.banswer)});
+ else $("blockSubmit").onclick=()=>check($("blockWritten").value);
+ if(type==="written")$("blockWritten").addEventListener("keydown",e=>{if(e.key==="Enter")$("blockSubmit").click()});
+}
+function blockPauseShow(){
+ blockPaused=true;blockStore();const cover=document.createElement("div");cover.className="block-pause-cover";cover.id="blockPauseCover";cover.innerHTML='<div><h2>Пауза</h2><button class="btn gold start-wide" id="blockContinue">Продолжить</button><button class="btn ghost start-wide" id="blockRestart">Начать заново</button><button class="btn ghost start-wide" id="blockExit">Выйти</button></div>';$("activityBody").appendChild(cover);
+ $("blockContinue").onclick=()=>{blockPaused=false;cover.remove()};$("blockRestart").onclick=()=>{localStorage.removeItem("wordifox-block-save");blockNewGame()};$("blockExit").onclick=()=>blockRound();
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&$("activity")?.classList.contains("open")&&game.mode==="blocks"&&!blockPaused)blockPauseShow()});
 function blockFinish(){
- const record=Number(state.blockRecord)||0,isRecord=game.score>record;if(isRecord){state.blockRecord=game.score;state.snowflakes+=10}
- const earned=Math.floor(game.score/500);save();
- openActivity("Блоки · Игра окончена",'<div class="match-scene match-win"><div style="font-size:58px">🎄</div><div class="gold-time">'+game.score+'</div><h2>Игра окончена</h2><p>Рекорд: '+state.blockRecord+'</p>'+(isRecord?'<div class="match-record">НОВЫЙ РЕКОРД! +10 ❄</div>':'')+'<p>Заработано: '+earned+' ❄</p><button class="btn gold start-wide" id="blockAgain">Ещё раз</button><button class="btn ghost start-wide" id="blockOut">Выйти</button></div>');
- $("blockAgain").onclick=()=>blockRound();$("blockOut").onclick=()=>{closeActivity();navigate("games")};
+ const record=Number(state.blockRecord)||0,isRecord=game.score>record;if(isRecord){state.blockRecord=game.score;state.snowflakes+=10;blockHaptic(true)}
+ localStorage.removeItem("wordifox-block-save");save();
+ openActivity("Блоки · Игра окончена",'<div class="block-over"><div class="block-trophy">'+(isRecord?"🏆":"❄")+'</div><h2>Игра окончена</h2><div class="block-final-score">'+game.score+'</div><p>Рекорд: '+state.blockRecord+'</p>'+(isRecord?'<div class="match-record">НОВЫЙ РЕКОРД! +10 ❄</div>':'')+'<button class="btn gold start-wide" id="blockAgain">Играть снова</button><button class="btn ghost start-wide" id="blockBack">Назад</button></div>');
+ $("blockAgain").onclick=blockNewGame;$("blockBack").onclick=blockRound;
 }
-function drawPieces(){
- const el=$("pieces");if(!el)return;el.innerHTML="";if(!game.blockUnlocked){el.textContent="🔒 Сначала ответь на вопрос";return}
- const shapes=[[[0,0],[1,0],[2,0]],[[0,0],[0,1],[1,1]],[[0,0],[1,0],[0,1],[1,1]],[[0,0],[1,0]]];
- shapes.forEach((shape,i)=>{const b=document.createElement("button");b.className="piece winter-piece";b.textContent=["▰ Линия","◩ Угол","▦ Квадрат","▱ Дуэт"][i];b.onclick=()=>{piece=shape;document.querySelectorAll(".piece").forEach(x=>x.classList.toggle("selected",x===b));$("blockHint").textContent="Нажми на клетку поля, чтобы поставить фигуру."};el.appendChild(b)});
- $("blockRotate").onclick=()=>{if(!piece)return;const minX=Math.min(...piece.map(p=>p[0])),minY=Math.min(...piece.map(p=>p[1]));piece=piece.map(([x,y])=>[y-minY,-(x-minX)]);const minNew=Math.min(...piece.map(p=>p[1]));piece=piece.map(([x,y])=>[x,y-minNew]);$("blockHint").textContent="Фигура повёрнута."};
- $("blockLeft").onclick=()=>toast("Выбери другую клетку для размещения фигуры.");$("blockRight").onclick=()=>toast("Выбери другую клетку для размещения фигуры.");
-}
-
 function gravityRound(){
  const q=makeQuestion(),answers=[q.answer];
  for(const item of bank().slice().sort(()=>Math.random()-.5)){if(answers.length>=6)break;const x=item?.translation;if(x&&!answers.includes(x))answers.push(x)}
