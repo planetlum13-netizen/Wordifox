@@ -1218,4 +1218,44 @@ h2{margin:0 0 9px}
 @keyframes shipRecoil{0%,100%{transform:translateY(0)}50%{transform:translateY(8px) scale(.97)}}
 .blast-bottom-row{justify-content:center;text-align:center;min-height:22px}
 @media(max-width:390px){.blast-player-ship{height:112px;width:min(160px,45vw)}}
+
+/* Blast overrides placed last so no earlier game styles can cancel them */
+.blast-question-panel{
+  margin:2px auto!important;padding:3px 9px!important;
+  min-height:0!important;border-radius:9px!important;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.blast-question-panel small{display:none!important}
+.blast-question-panel b{
+  margin:0 28px 0 0!important;font-size:clamp(17px,4.2vw,23px)!important;
+  line-height:1.08!important;
+}
+.blast-question-panel button{top:50%!important;right:5px!important;transform:translateY(-50%)!important;width:27px!important;height:27px!important}
+.blast-level-row,.blast-streak-row{margin-top:3px!important}
+.blast-level-track,.blast-streak-track{margin-top:2px!important}
+.blast-field{
+  height:clamp(390px,58vh,540px)!important;min-height:390px!important;
+  margin:3px auto!important;overflow:hidden!important;
+}
+.blast-asteroid{
+  animation:blastRealWander var(--flight-duration,8s) ease-in-out infinite!important;
+  animation-delay:var(--flight-delay,0s)!important;
+  transform-origin:center!important;will-change:transform!important;
+}
+@keyframes blastRealWander{
+  0%{transform:translate3d(0,0,0) rotate(0deg)}
+  15%{transform:translate3d(42px,-30px,0) rotate(13deg)}
+  31%{transform:translate3d(-34px,48px,0) rotate(-17deg)}
+  48%{transform:translate3d(58px,35px,0) rotate(19deg)}
+  66%{transform:translate3d(-48px,-42px,0) rotate(-12deg)}
+  83%{transform:translate3d(25px,55px,0) rotate(15deg)}
+  100%{transform:translate3d(0,0,0) rotate(0deg)}
+}
+.blast-asteroid.blast-hit,.blast-asteroid.blast-miss{animation-name:blastRealWander!important}
+@media(max-width:390px){
+ .blast-question-panel{padding:2px 7px!important}
+ .blast-question-panel b{font-size:17px!important}
+ .blast-field{height:clamp(380px,56vh,490px)!important;min-height:380px!important}
+}
+
 </style></body></html>
