@@ -818,7 +818,22 @@ function startTest(pool,cfg){
  
  if(old&&q.kind!=="written"){$("[data-pick]")?.classList.add("chosen")}
  }
- function results(rows,s){const key=activeFolder||"Все слова",prev=(state.testHistory[key]||[])[1],delta=prev?s.percent-prev.percent:null;const list=rows.map((r,i)=>'<details class="test-review"><summary>'+(r.ok?"✓":"×")+' Вопрос '+(i+1)+' · '+(r.ok?"Верно":r.a?"Ошибка":"Пропуск")+'</summary><p>'+safe(qtext(r.q))+'</p><p>Твой ответ: <b>'+safe(r.a?.value||"Нет ответа")+'</b></p><p>Правильный ответ: <b>'+safe(right(r.q))+'</b></p></details>').join("");openActivity("Результаты теста",'<div class="test-ui"><div class="test-score">'+s.percent+'%</div><h2>Тест завершён</h2><div class="test-stats"><span>'+s.good+'<small>Верно</small></span><span>'+s.bad+'<small>Ошибки</small></span><span>'+s.skip+'<small>Пропуски</small></span><span>'+clock(s.elapsed)+'<small>Время</small></span></div><p class="test-muted">'+(delta===null?"Первый сохранённый результат.":delta>0?"На "+delta+" п.п. лучше прошлого раза.":delta<0?"На "+Math.abs(delta)+" п.п. хуже прошлого раза.":"Результат не изменился.")+'</p><h2>Разбор ответов</h2>'+list+'<button class="btn start-wide" id="testErrors">Повторить ошибки</button><button class="btn soft start-wide" id="testAgain">Пройти ещё раз</button><button class="btn ghost start-wide" id="testExit">Выйти</button></div>');$("testErrors").disabled=!rows.some(x=>!x.ok);$("testErrors").onclick=()=>startTest(rows.filter(x=>!x.ok).map(x=>x.q.w),{...cfg,count:"all",shuffle:true});$("testAgain").onclick=()=>startTest(pool,cfg);$("testExit").onclick=closeActivity}
+ function results(rows,s){
+ const key=activeFolder||"Все слова",prev=(state.testHistory[key]||[])[1],delta=prev?s.percent-prev.percent:null;
+ const title=s.percent>=90?"Отлично!":s.percent>=75?"Хорошо":s.percent>=50?"Есть над чем поработать":"Пока сложно";
+ const total=rows.length,incorrect=s.bad+s.skip,goodPct=total?Math.round(s.good/total*100):0;
+ const list=rows.map((r,i)=>'<details class="test-review"><summary>'+(r.ok?"✓":"×")+' Вопрос '+(i+1)+' · '+(r.ok?"Правильно":r.a?"Неправильно":"Пропуск")+'</summary><p><b>Вопрос:</b> '+safe(qtext(r.q))+'</p><p><b>Твой вариант:</b> '+safe(r.a?.value||"Нет ответа")+'</p><p><b>Верный вариант:</b> '+safe(right(r.q))+'</p></details>').join("");
+ const history=Object.entries(state.testHistory||{}).map(([name,items])=>({name,items:Array.isArray(items)?items:[]})).filter(x=>x.items.length).sort((a,b)=>(b.items[0]?.date||"").localeCompare(a.items[0]?.date||""));
+ const historyHtml=history.length?history.map(x=>'<div class="test-history-row"><b>'+safe(x.name)+'</b><span>'+x.items.length+' тестов · лучший результат '+Math.max(...x.items.map(y=>Number(y.percent)||0))+'%</span></div>').join(""):'<p class="test-muted">История тестов пока пуста.</p>';
+ openActivity("Результаты теста",'<div class="test-ui test-results"><header class="test-result-head"><div class="test-result-kicker">ТЕСТ ЗАВЕРШЁН</div><h1>'+title+'</h1><p>Посмотри результат и выбери, что делать дальше.</p></header><section class="test-box"><h2>Результаты</h2><div class="test-chart-wrap"><div class="test-donut" style="--good:'+goodPct+'%"><div><b>'+goodPct+'%</b><small>правильно</small></div></div><div class="test-chart-legend"><span><i class="test-dot good"></i>Правильно: <b>'+s.good+'</b></span><span><i class="test-dot bad"></i>Неправильно: <b>'+incorrect+'</b></span></div></div><div class="test-result-numbers"><span>Правильно: <b>'+s.good+'</b></span><span>Неправильно: <b>'+s.bad+'</b></span><span>Пропущено: <b>'+s.skip+'</b></span><span>Всего вопросов: <b>'+total+'</b></span><span>Время: <b>'+clock(s.elapsed)+'</b></span></div><p class="test-muted">'+(delta===null?"Это твой первый сохранённый результат.":delta>0?"На "+delta+" п. п. лучше прошлого раза.":delta<0?"На "+Math.abs(delta)+" п. п. ниже прошлого результата.":"Результат такой же, как в прошлый раз.")+'</p></section><section class="test-box"><h2>Что сделать дальше</h2><button class="btn start-wide" id="testErrors">Повторить термины с ошибками</button><button class="btn soft start-wide" id="testAgain">Пройти другой вариант теста</button><button class="btn ghost start-wide" id="testTopics">Посмотреть статистику по темам</button><button class="btn ghost start-wide" id="testSaveErrors">Добавить ошибки в карточки для повторения</button><p class="test-muted" id="testSaveMessage" aria-live="polite"></p></section><section class="test-box"><h2>Твои ответы</h2><button class="btn soft start-wide" id="testDetails">Показать детали</button><div id="testAnswerDetails" hidden>'+list+'</div></section><section class="test-box" id="testTopicStats" hidden><h2>Статистика по темам</h2>'+historyHtml+'</section><button class="btn ghost start-wide" id="testExit">Выйти</button></div>');
+ $("testErrors").disabled=!rows.some(x=>!x.ok);
+ $("testErrors").onclick=()=>startTest(rows.filter(x=>!x.ok).map(x=>x.q.w),{...cfg,count:"all",shuffle:true});
+ $("testAgain").onclick=()=>startTest(pool,{...cfg,shuffle:true});
+ $("testTopics").onclick=()=>{const el=$("testTopicStats");el.hidden=!el.hidden;$("testTopics").textContent=el.hidden?"Посмотреть статистику по темам":"Скрыть статистику"};
+ $("testDetails").onclick=()=>{const el=$("testAnswerDetails");el.hidden=!el.hidden;$("testDetails").textContent=el.hidden?"Показать детали":"Скрыть детали"};
+ $("testSaveErrors").onclick=()=>{const errors=rows.filter(x=>!x.ok).map(x=>x.q.w);errors.forEach(w=>{w.studyFavorite=true});save();$("testSaveMessage").textContent=errors.length?"Добавлено в избранное для повторения: "+errors.length+" терминов.":"Ошибок нет — добавлять нечего.";};
+ $("testExit").onclick=closeActivity;
+}
  question();if(t.left>0){t.timer=setInterval(()=>{if(t.ended)return;t.left--;const n=document.querySelector(".test-play .test-line b:last-child");if(n)n.textContent=clock(t.left);if(t.left<=0)end()},1000)}
 }
 const testStyle=document.createElement("style");testStyle.textContent='.test-ui{max-width:680px;margin:auto;padding:18px 15px 35px}.test-heading{display:flex;gap:14px;align-items:center;margin-bottom:18px}.test-heading>span{font-size:38px}.test-box{background:white;border:1px solid #e3e9e0;border-radius:16px;padding:14px;margin:11px 0}.test-muted,.test-line small{font-size:12px;color:#758278}.test-line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0}.test-line span{display:grid;gap:3px}.test-two{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}.test-two label{font-size:12px;font-weight:700}.test-play{min-height:calc(100dvh - 65px);display:flex;flex-direction:column}.test-x{border:1px solid #ddd;background:white;border-radius:10px;width:40px;height:40px;font-size:23px}.test-q{flex:1;padding:30px 0}.test-q h2{font-size:clamp(26px,6vw,38px);overflow-wrap:anywhere;margin:15px 0 25px}.test-q small{font-size:10px;letter-spacing:1px;color:#347ed0;font-weight:900}.test-opts{display:grid;gap:9px}.test-opts.two{grid-template-columns:1fr 1fr}.test-opt{background:white;border:1px solid #dfe6dc;border-radius:13px;padding:15px;text-align:left;font-weight:750;color:#24372c;min-height:52px}.test-opt.chosen,.test-opt.good{border:2px solid #398b59;background:#edf7ed}.test-opt.bad{border:2px solid #c64c55;background:#fff0ee}.test-claim{background:#edf4fb;padding:18px;border-radius:14px;font-weight:800;margin:15px 0}.test-feedback{padding:12px;border-radius:12px;font-weight:800}.test-feedback.yes{background:#edf7ed;color:#28784a}.test-feedback.no{background:#fff0ee;color:#a33d46}.test-photo{display:block;max-width:170px;max-height:140px;object-fit:contain;margin:10px auto}.test-score{text-align:center;font-size:58px;font-weight:950;color:#2864a2}.test-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.test-stats span{background:white;border-radius:12px;padding:10px 3px;text-align:center;font-size:19px;font-weight:900}.test-stats small{display:block;font-size:10px;color:#758278}.test-review{background:white;border:1px solid #e3e9e0;border-radius:12px;padding:12px;margin:8px 0;font-size:13px}.test-review summary{font-weight:800;cursor:pointer}.test-review p{overflow-wrap:anywhere}.test-sticky{position:sticky;bottom:0;background:#f4f6f0;padding:8px 0}.test-write{margin:8px 0}.test-two .field{margin-top:5px}';document.head.appendChild(testStyle);
@@ -842,6 +857,28 @@ testStyle.textContent+=`
 .test-review{padding:10px;margin:6px 0}
 .test-sticky{padding:6px 0}
 @media(max-width:520px){.test-ui{padding:8px 9px 18px}.test-q{padding:12px 0}.test-box{padding:9px}.test-opt{padding:10px}}
+/* Test results screen */
+.test-results .test-result-head{text-align:center;padding:8px 0 14px}
+.test-results .test-result-head h1{font-size:clamp(28px,7vw,38px);margin:5px 0}
+.test-results .test-result-kicker{font-size:10px;font-weight:900;letter-spacing:1.5px;color:#68717a}
+.test-results .test-box h2{font-size:18px;margin:0 0 13px}
+.test-results .test-chart-wrap{display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap;padding:7px 0 15px}
+.test-results .test-donut{width:156px;height:156px;border-radius:50%;background:conic-gradient(#29945c 0 var(--good),#e36a68 var(--good) 100%);display:grid;place-items:center;position:relative;flex:0 0 auto}
+.test-results .test-donut:before{content:"";position:absolute;inset:17px;border-radius:50%;background:#fff}
+.test-results .test-donut>div{z-index:1;text-align:center;display:grid;gap:2px}
+.test-results .test-donut b{font-size:27px}
+.test-results .test-donut small{font-size:11px;color:#68717a}
+.test-results .test-chart-legend{display:grid;gap:11px;font-size:13px}
+.test-results .test-chart-legend span{display:flex;align-items:center;gap:7px}
+.test-results .test-dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.test-results .test-dot.good{background:#29945c}.test-results .test-dot.bad{background:#e36a68}
+.test-results .test-result-numbers{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;font-size:13px}
+.test-results .test-history-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #e8ece8;font-size:12px}
+.test-results .test-history-row span{color:#68717a;text-align:right}
+.test-results [hidden]{display:none!important}
+.test-results .test-review{margin-top:8px}
+@media(max-width:420px){.test-results .test-chart-wrap{gap:14px}.test-results .test-donut{width:138px;height:138px}.test-results .test-history-row{display:grid;gap:3px}.test-results .test-history-row span{text-align:left}}
+
 `;
 
 
