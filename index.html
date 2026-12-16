@@ -85,6 +85,25 @@ h1{font-size:clamp(26px,5vw,36px);line-height:1.12;letter-spacing:-1px;margin:7p
 .crystal-fall-hud{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
 .crystal-gold-box{border:1px solid #ffd66c;border-radius:18px;padding:14px;background:linear-gradient(145deg,#463516,#1c2943);color:#fff3c2;margin:12px 0}
 @media(max-width:370px){.crystal-fall-arena{gap:4px}.crystal-fall-track{min-height:245px}.crystal-fall-sled{font-size:10px;padding:5px 2px}}
+
+/* Blast final fix: keep asteroid bodies moving; feedback must glow the rock, never paint a square button */
+.blast-asteroid{
+  appearance:none!important;-webkit-appearance:none!important;
+  border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+  transform-origin:50% 50%;
+  animation:blastAsteroidFlight var(--flight-duration,12s) ease-in-out infinite!important;
+  animation-delay:var(--flight-delay,0s)!important;
+  will-change:transform;
+}
+.blast-asteroid.blast-hit,.blast-asteroid.blast-miss{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+.blast-asteroid.blast-hit .asteroid-art{filter:drop-shadow(0 0 9px #75ffad) brightness(1.35)}
+.blast-asteroid.blast-miss .asteroid-art{filter:drop-shadow(0 0 9px #ff7785) brightness(1.2)}
+.blast-asteroid.blast-hit .blast-asteroid-label{background:#17633f!important;border-color:#a6ffd0!important}
+.blast-asteroid.blast-miss .blast-asteroid-label{background:#762d3b!important;border-color:#ff9da7!important}
+
 </style><style id="study-bottom-feedback-style">
 .study-screen{position:relative;padding-bottom:150px!important}
 .study-feedback-bottom{position:absolute;left:0;right:0;bottom:0;z-index:20;padding:16px 18px calc(16px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;box-shadow:0 -8px 28px #0002;text-align:center;animation:studyBottomIn .18s ease-out}
