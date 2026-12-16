@@ -1341,24 +1341,31 @@ h2{margin:0 0 9px}
 @keyframes blastChosen{0%{scale:1}45%{scale:1.13}100%{scale:1}}
 @media(max-width:390px){.blast-game{padding-left:9px!important;padding-right:9px!important}.blast-hud-top{grid-template-columns:minmax(0,1fr) 78px;gap:4px 8px}.blast-field{min-height:260px}.blast-player-ship{height:88px!important;width:145px!important}.blast-score-box>b{font-size:20px}}
 
-/* Blast repair: visible moving asteroids and a separately positioned draggable ship */
-.blast-game{position:relative!important;padding-bottom:145px!important;overflow:hidden}
-.blast-field{flex:1 1 auto!important;min-height:290px!important;height:auto!important;position:relative!important;overflow:hidden!important;margin:8px auto 10px!important}
-.blast-asteroid{position:absolute!important;display:grid!important;place-items:center!important;animation:none!important;transform:none!important;transition:filter .2s!important;width:clamp(78px,25vw,112px)!important;height:clamp(74px,23vw,106px)!important;min-height:0!important;cursor:pointer!important;z-index:2!important}
-.blast-asteroid .asteroid-art{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
-.blast-asteroid-label{position:relative!important;z-index:2!important;max-width:76%!important;font-size:clamp(10px,2.7vw,13px)!important;padding:4px 6px!important}
-.blast-player-ship{position:absolute!important;left:50%;top:auto;bottom:12px;width:min(220px,58vw)!important;height:145px!important;margin:0!important;transform:translateX(-50%);z-index:9!important;cursor:grab!important;touch-action:none!important}
-.blast-player-ship:active{cursor:grabbing!important}
-.blast-ship-hint{position:absolute;bottom:3px;left:0;right:0;z-index:10;text-align:center;color:#d4e8f6;font-size:9px;pointer-events:none}
-.blast-game-bottom{position:relative;z-index:3;padding-bottom:0!important}
-.blast-question-panel small{display:block!important}
-@media(max-width:390px){.blast-game{padding-bottom:128px!important}.blast-player-ship{width:180px!important;height:120px!important;bottom:8px!important}.blast-ship-hint{bottom:0}.blast-field{min-height:260px!important}}
 
-/* Keep the ship independent from the score row and anchored at screen bottom */
-.blast-game{min-height:100dvh!important;padding-bottom:170px!important}
-.blast-game-bottom{position:static!important}
-.blast-player-ship{position:absolute!important;left:50%!important;top:auto!important;bottom:18px!important;transform:translateX(-50%)!important;width:min(230px,60vw)!important;height:150px!important;margin:0!important;z-index:12!important}
-.blast-ship-hint{position:absolute!important;left:0!important;right:0!important;bottom:5px!important;z-index:13!important;text-align:center!important;pointer-events:none!important}
-.blast-question-panel small{display:block!important;font-size:10px!important;letter-spacing:1.2px!important;color:#c5e5f8!important;margin-bottom:3px}
-@media(max-width:390px){.blast-game{padding-bottom:145px!important}.blast-player-ship{width:190px!important;height:125px!important;bottom:14px!important}.blast-ship-hint{font-size:8px!important;bottom:2px!important}}
+/* Blast compact bottom HUD: small ship shares the same row with score */
+.blast-game{position:relative!important;min-height:100dvh!important;height:100dvh!important;box-sizing:border-box!important;padding:calc(6px + env(safe-area-inset-top)) 12px 8px!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;gap:5px!important}
+.blast-hud-top{flex:0 0 auto!important}
+.blast-field{flex:1 1 0!important;height:auto!important;min-height:390px!important;max-height:none!important;width:100%!important;margin:5px auto!important;position:relative!important;overflow:hidden!important}
+.blast-typing{flex:0 0 auto!important}
+.blast-game-bottom{flex:0 0 auto!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"score ship" "actions actions"!important;align-items:center!important;gap:3px 8px!important;padding:4px 2px 0!important;margin:0!important;position:relative!important}
+.blast-score-level{grid-area:score!important;min-width:0!important;display:flex!important;align-items:center!important;gap:10px!important}
+.blast-bottom-actions{grid-area:actions!important;display:flex!important;align-items:center!important;gap:6px!important;min-height:30px!important}
+.blast-bottom-actions>span{font-size:10px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+.blast-player-ship{grid-area:ship!important;position:relative!important;left:auto!important;top:auto!important;bottom:auto!important;transform:none!important;width:88px!important;height:60px!important;margin:0!important;z-index:5!important;cursor:grab!important;touch-action:none!important;animation:none!important;filter:drop-shadow(0 3px 5px #020b1a99)!important}
+.blast-player-ship .blast-ship-svg{width:100%!important;height:100%!important}
+.blast-ship-hint{grid-area:ship!important;position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;align-self:end!important;justify-self:center!important;transform:translateY(11px)!important;font-size:7px!important;white-space:nowrap!important;z-index:6!important;pointer-events:none!important;opacity:.8}
+.blast-asteroid{width:clamp(92px,27vw,140px)!important;height:clamp(86px,25vw,132px)!important}
+@media(max-width:500px){
+ .blast-game{padding:calc(5px + env(safe-area-inset-top)) 9px 7px!important;gap:4px!important}
+ .blast-field{min-height:430px!important}
+ .blast-game-bottom{grid-template-columns:minmax(0,1fr) 78px!important;gap:2px 5px!important}
+ .blast-score-level{gap:7px!important}
+ .blast-score-box>b{font-size:21px!important}
+ .blast-level-box{min-width:0!important}
+ .blast-player-ship{width:76px!important;height:53px!important}
+ .blast-ship-hint{font-size:6px!important;transform:translateY(9px)!important}
+ .blast-bottom-actions{gap:4px!important}
+ .blast-bottom-actions .blast-head-icon{width:28px!important;height:28px!important}
+ .blast-field .blast-asteroid{width:clamp(88px,25vw,112px)!important;height:clamp(82px,23vw,106px)!important}
+}
 </style></body></html>
