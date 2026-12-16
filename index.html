@@ -785,7 +785,7 @@ function openScopedFolder(name){
 openFolder=openScopedFolder;
 window.startWordifoxStudy=function(folder,words){
  const list=(Array.isArray(words)?words:state.words).filter(w=>w&&w.word);if(!list.length){toast("Нет слов для изучения");return}
- const s={folder,words:list,goal:"exam",correct:0,correctUnique:new Set(),round:1,seen:new Set(),errors:new Map(),streak:new Map(),done:new Set(),answered:0,batch:[],index:0};
+ const s={folder,words:list,goal:"exam",correct:0,correctUnique:new Set(),round:1,seen:new Set(),errors:new Map(),streak:new Map(),done:new Set(),answered:0,batch:[],index:0,requeued:new Set()};
  function goal(){
   openActivity("Цель занятия",'<div class="study-goal-overlay"><div class="study-goal-modal"><div class="eyebrow">ПЛАН ОБУЧЕНИЯ</div><h1>Выберите цель этого сеанса</h1><div class="study-goal-options"><button class="study-goal-card selected" data-goal="exam"><span>🎓</span><b>Хорошо подготовиться к экзамену</b><small>Больше проверки и повторения сложных слов.</small></button><button class="study-goal-card" data-goal="all"><span>📚</span><b>Запомнить весь материал</b><small>Постепенно закрепим каждое слово.</small></button></div><button class="btn start-wide" id="studyGoalStart">Перейти в режим заучивания</button></div></div>');
   const cards=[...document.querySelectorAll("[data-goal]")];cards.forEach(c=>c.onclick=()=>{s.goal=c.dataset.goal;cards.forEach(x=>x.classList.toggle("selected",x===c))});
@@ -797,7 +797,7 @@ window.startWordifoxStudy=function(folder,words){
   errors.slice(0,3).forEach(w=>batch.push(w));
   left.filter(w=>!s.seen.has(w.id)).forEach(w=>{if(batch.length<7&&!batch.includes(w))batch.push(w)});
   left.filter(w=>!batch.includes(w)).sort((a,b)=>(s.streak.get(a.id)||0)-(s.streak.get(b.id)||0)).forEach(w=>{if(batch.length<7)batch.push(w)});
-  s.batch=batch;s.index=0;batch.forEach(w=>s.seen.add(w.id));question();
+  s.batch=batch;s.index=0;s.requeued=new Set();batch.forEach(w=>s.seen.add(w.id));question();
  }
  function mode(w){if(s.round===1)return "choice";if(s.round===2)return "en";if(s.round%3===0)return w.image?"picture":"ru";return s.round%2===0?"ru":"en"}
  function question(){
@@ -817,11 +817,12 @@ window.startWordifoxStudy=function(folder,words){
   return {near:a.length>=3&&prev[b.length]<=Math.max(1,Math.floor(b.length*.22))};
  }
  function answer(w,result){
-  const ok=result===true,near=!!(result&&result.near);s.answered++;
-  if(ok){s.correct++;s.correctUnique.add(w.id);s.errors.delete(w.id);s.streak.set(w.id,(s.streak.get(w.id)||0)+1);w.mastery=Math.min(5,(Number(w.mastery)||0)+1);state.correct=(Number(state.correct)||0)+1;if(w.mastery>=5&&!w.snowflakeAwarded){w.snowflakeAwarded=true;state.snowflakes++;toast("Слово выучено полностью! +1 ❄")}}
-  else{s.errors.set(w.id,(s.errors.get(w.id)||0)+1);s.streak.set(w.id,0)}
-  save();openActivity("Проверка ответа",'<div class="study-screen study-feedback"><div class="study-feedback-icon">'+(ok?"✓":"↻")+'</div><h1>'+(ok?"Верно!":near?"Почти!":"Не совсем")+'</h1><p class="lead">'+(ok?"Отлично! Так держать.":near?"Очень близко — запомните точный вариант.":"Ничего страшного, это слово вернётся в повторение.")+'</p>'+(near?'<p class="study-near">Почти: «'+safe(w.translation)+'»</p>':"")+'<div class="study-correction"><small>ПРАВИЛЬНЫЙ ОТВЕТ</small><b>'+safe(w.word)+' — '+safe(w.translation)+'</b></div><button class="btn start-wide" id="studyNext">Дальше →</button></div>');
-  $("studyNext").onclick=()=>setTimeout(()=>{s.index++;s.index>=s.batch.length?round():question()},400);
+  const ok=result===true,near=!!(result&&result.near);
+  if(ok){s.answered++;s.correct++;s.correctUnique.add(w.id);s.errors.delete(w.id);s.streak.set(w.id,(s.streak.get(w.id)||0)+1);w.mastery=Math.min(5,(Number(w.mastery)||0)+1);state.correct=(Number(state.correct)||0)+1;if(w.mastery>=5&&!w.snowflakeAwarded){w.snowflakeAwarded=true;state.snowflakes++;toast("Слово выучено полностью! +1 ❄")}}
+  else{s.errors.set(w.id,(s.errors.get(w.id)||0)+1);s.streak.set(w.id,0);if(!s.requeued.has(w.id)){s.batch.push(w);s.requeued.add(w.id)}}
+  save();openActivity("Проверка ответа",'<div class="study-screen study-feedback"><div class="study-feedback-icon">'+(ok?"✓":"↻")+'</div><h1>'+(ok?"Верно!":near?"Почти!":"Не совсем")+'</h1><p class="lead">'+(ok?"Отлично! Следующий вопрос уже готовится.":near?"Очень близко — слово будет повторено в конце.":"Ответ не засчитан. Это слово встретится ещё раз в конце.")+'</p>'+(near?'<p class="study-near">Почти: «'+safe(w.translation)+'»</p>':"")+'<div class="study-correction"><small>ПРАВИЛЬНЫЙ ОТВЕТ</small><b>'+safe(w.word)+' — '+safe(w.translation)+'</b></div>'+(ok?"":'<button class="btn start-wide" id="studyNext">Продолжить →</button>')+'</div>');
+  const advance=()=>{s.index++;s.index>=s.batch.length?round():question()};
+  if(ok)setTimeout(advance,550);else $("studyNext").onclick=()=>setTimeout(advance,350);
  }
  function round(){
   s.batch.forEach(w=>{if((s.streak.get(w.id)||0)>=3)s.done.add(w.id)});
