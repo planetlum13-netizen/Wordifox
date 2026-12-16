@@ -85,6 +85,15 @@ h1{font-size:clamp(26px,5vw,36px);line-height:1.12;letter-spacing:-1px;margin:7p
 .crystal-fall-hud{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
 .crystal-gold-box{border:1px solid #ffd66c;border-radius:18px;padding:14px;background:linear-gradient(145deg,#463516,#1c2943);color:#fff3c2;margin:12px 0}
 @media(max-width:370px){.crystal-fall-arena{gap:4px}.crystal-fall-track{min-height:245px}.crystal-fall-sled{font-size:10px;padding:5px 2px}}
+</style><style id="study-bottom-feedback-style">
+.study-screen{position:relative;padding-bottom:150px!important}
+.study-feedback-bottom{position:absolute;left:0;right:0;bottom:0;z-index:20;padding:16px 18px calc(16px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;box-shadow:0 -8px 28px #0002;text-align:center;animation:studyBottomIn .18s ease-out}
+.study-feedback-bottom.is-correct{background:#e5f6e9;color:#176b36;border-top:3px solid #35a85b}
+.study-feedback-bottom.is-wrong{background:#fff0ed;color:#a52d25;border-top:3px solid #df665b}
+.study-feedback-bottom-title{font-size:19px;font-weight:850;margin-bottom:5px}
+.study-feedback-bottom-answer{font-size:14px;font-weight:650;margin-bottom:8px}
+.study-feedback-bottom .btn{width:100%;margin-top:5px}
+@keyframes studyBottomIn{from{transform:translateY(18px);opacity:0}to{transform:translateY(0);opacity:1}}
 </style></head>
 <body><div class="app">
 <header class="top"><div><div class="logo">wordifox<i>.</i></div><div class="season">WINTER ENGLISH CLUB</div></div><div class="top-right"><span class="wallet" id="wallet">❄ 0</span><span class="tag" id="levelBadge">A1</span><button class="iconbtn" id="settingsOpen" aria-label="Настройки">⚙</button></div></header>
@@ -738,8 +747,14 @@ function question(){
 function result(w,ok){
  ss.answered++;if(ok){ss.correct++;ss.mistakes.delete(w.id);ss.stable.set(w.id,(ss.stable.get(w.id)||0)+1);w.mastery=Math.min(5,(Number(w.mastery)||0)+1);if(w.mastery>=5&&!w.snowflakeAwarded){w.snowflakeAwarded=true;state.snowflakes++;toast("Слово выучено полностью! +1 ❄")}}
  else{ss.mistakes.set(w.id,(ss.mistakes.get(w.id)||0)+1);ss.stable.set(w.id,0)}
- save();openActivity("Проверка ответа",'<div class="study-screen study-feedback"><div class="study-feedback-icon">'+(ok?"✓":"↻")+'</div><h1>'+(ok?"Верно!":"Не совсем")+'</h1><p class="lead">'+(ok?"Отлично, продолжайте!":"Ничего страшного — закрепим это слово.")+'</p><div class="study-correction"><small>ПРАВИЛЬНЫЙ ОТВЕТ</small><b>'+safe(w.word)+' — '+safe(w.translation)+'</b></div><button class="btn start-wide" id="studyNext">Дальше →</button></div>');
- el("studyNext").onclick=()=>setTimeout(()=>{ss.index++;ss.index>=ss.batch.length?roundDone():question()},400);
+ save();
+ const screen=document.querySelector(".study-screen");if(!screen)return;
+ screen.querySelectorAll(".study-answer,#studyValue,.study-send,#studyHint").forEach(x=>{x.disabled=true});
+ const panel=document.createElement("div");panel.className="study-feedback-bottom "+(ok?"is-correct":"is-wrong");
+ panel.innerHTML='<div class="study-feedback-bottom-title">'+(ok?'✓ Правильно':'✕ Неправильно')+'</div><div class="study-feedback-bottom-answer">'+safe(w.word)+' — '+safe(w.translation)+'</div>'+(ok?'':'<button class="btn start-wide" id="studyNext">Дальше →</button>');
+ screen.appendChild(panel);
+ if(ok)setTimeout(()=>{if(!ss)return;ss.index++;ss.index>=ss.batch.length?roundDone():question()},550);
+ else el("studyNext").onclick=()=>{if(!ss)return;ss.index++;ss.index>=ss.batch.length?roundDone():question()};
 }
 function roundDone(){
  const terms=ss.batch.map(w=>'<div class="study-term"><div class="study-term-text"><b>'+safe(w.word)+'</b><small>'+safe(w.translation)+'</small></div><button class="study-audio" data-say="'+safe(w.word)+'">🔊</button><button class="study-star '+(w.studyFavorite?"active":"")+'" data-fav="'+safe(w.id)+'">'+(w.studyFavorite?"★":"☆")+'</button></div>').join("");
