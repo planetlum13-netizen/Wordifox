@@ -504,30 +504,75 @@ closeActivity=function(){stopFallingCrystals();oldCloseActivity()};
   if(!Array.isArray(deck)||deckIndex<0||deckIndex>=deck.length)return;
   const w=deck[deckIndex]||{},host=$("activityBody");if(!host)return;
   const example=w.example?'<div class="flash-sentence"><b>'+safe(w.example)+'</b><span>'+safe(trExample(w))+'</span></div>':"";
-  host.innerHTML='<div class="flash-study"><div class="flash-study-head"><span>КАРТОЧКА '+(deckIndex+1)+' ИЗ '+deck.length+'</span><span>'+Math.round(deckIndex/deck.length*100)+'%</span></div><div class="flash-study-progress"><i style="width:'+deckIndex/deck.length*100+'%"></i></div><div class="flash-study-card '+(deckRevealed?"is-back":"")+'" id="flipCard"><button class="audio" id="speakCard">🔊</button><div class="flash-study-inner" id="cardContent"></div></div><div class="flash-card-actions"><button class="btn ghost" id="flipButton">'+(deckRevealed?"Показать слово":"Показать перевод")+'</button></div><div id="cardControls"></div><div class="flash-hint">Свайп: сильный влево — повтор, слабый влево — сложно; слабый вправо — средне, сильный вправо — легко.</div></div>';
+  const activity=$("activity");if(activity)activity.classList.add("flashcards-fullscreen");
+  host.innerHTML='<div class="flash-study"><div class="flash-study-head"><span>КАРТОЧКА '+(deckIndex+1)+' ИЗ '+deck.length+'</span><span>'+Math.round((deckIndex+1)/deck.length*100)+'%</span></div><div class="flash-study-progress"><i style="width:'+((deckIndex+1)/deck.length*100)+'%"></i></div><div class="flash-study-card '+(deckRevealed?"is-back":"")+'" id="flipCard"><button class="audio" id="speakCard" aria-label="Прослушать слово">🔊</button><div class="flash-swipe-label" id="flashSwipeLabel"></div><div class="flash-study-inner" id="cardContent"></div></div><div id="cardControls"></div><div class="flash-hint">Нажми на карточку, чтобы перевернуть. Свайп влево или вправо — оценить слово.</div></div>';
   const content=$("cardContent");
-  if(deckRevealed){content.innerHTML='<div class="eyebrow">ПЕРЕВОД</div><div class="flash-word">'+safe(w.translation||"Перевод уточнить")+'</div><p class="muted">'+safe(w.pos||"")+'</p>'+example;$("cardControls").innerHTML='<div class="flash-study-controls"><button class="flash-rate" data-rate="again">Повтор<small>1 минута</small></button><button class="flash-rate" data-rate="hard">Сложно<small>5 минут</small></button><button class="flash-rate" data-rate="good">Средне<small>10 минут</small></button><button class="flash-rate" data-rate="easy">Легко<small>4 дня</small></button></div>'}
-  else{content.innerHTML=(typeof wordVisual==="function"?wordVisual(w,true):"")+'<div class="flash-word">'+safe(w.word||"Без слова")+'</div><div class="muted">'+safe(w.ipa||"")+'</div>'+example;$("cardControls").innerHTML=""}
+  if(deckRevealed){
+   content.innerHTML='<div class="eyebrow">ПЕРЕВОД</div><div class="flash-word">'+safe(w.translation||"Перевод уточнить")+'</div><p class="muted">'+safe(w.pos||"")+'</p>'+example;
+   $("cardControls").innerHTML='<div class="flash-study-controls"><button class="flash-rate" data-rate="again">Повтор<small>1 минута</small></button><button class="flash-rate" data-rate="hard">Сложно<small>5 минут</small></button><button class="flash-rate" data-rate="good">Средне<small>10 минут</small></button><button class="flash-rate" data-rate="easy">Легко<small>4 дня</small></button></div>';
+  }else{
+   content.innerHTML=(typeof wordVisual==="function"?wordVisual(w,true):"")+'<div class="flash-word">'+safe(w.word||"Без слова")+'</div><div class="muted">'+safe(w.ipa||"")+'</div>'+example;
+   $("cardControls").innerHTML="";
+  }
   $("speakCard").onclick=e=>{e.stopPropagation();if(typeof speak==="function")speak(w.word||"")};
-  const flip=()=>{deckRevealed=!deckRevealed;renderFlash()};
-  $("flipCard").onclick=e=>{if(!e.target.closest("button"))flip()};$("flipButton").onclick=flip;
-  const card=$("flipCard");let sx=0,sy=0,active=false,moved=false;
-  card.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;active=true;moved=false;sx=e.clientX;sy=e.clientY;try{card.setPointerCapture(e.pointerId)}catch(_){}card.style.transition="none";card.style.transform="translateX(0) rotate(0deg) scale(1)";},{passive:true});
-  card.addEventListener("pointermove",e=>{if(!active)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy))moved=true;if(moved){card.style.transform="translateX("+dx+"px) rotate("+Math.max(-12,Math.min(12,dx/22))+"deg)";card.style.opacity=String(Math.max(.45,1-Math.abs(dx)/520));}}, {passive:true});
-  card.addEventListener("pointerup",e=>{if(!active)return;active=false;const dx=e.clientX-sx,dy=e.clientY-sy;card.style.transition="";card.style.opacity="";if(Math.abs(dx)>=48&&Math.abs(dx)>Math.abs(dy)*1.15){rateFlash(dx<0?(Math.abs(dx)>=125?"again":"hard"):(Math.abs(dx)>=125?"easy":"good"));return}card.style.transform="";if(Math.abs(dx)<12&&Math.abs(dy)<12){deckRevealed=!deckRevealed;renderFlash();}}, {passive:true});
-  card.addEventListener("pointercancel",()=>{active=false;card.style.transition="";card.style.transform="";card.style.opacity="";});
+  const card=$("flipCard"),label=$("flashSwipeLabel");let sx=0,sy=0,active=false,moved=false,preview="";
+  const choice=dx=>dx<0?(Math.abs(dx)>=125?"again":"hard"):(Math.abs(dx)>=125?"easy":"good");
+  const names={again:"ПОВТОР · 1 МИН",hard:"СЛОЖНО · 5 МИН",good:"СРЕДНЕ · 10 МИН",easy:"ЛЕГКО · 4 ДНЯ"};
+  const clearPreview=()=>{card.classList.remove("preview-again","preview-hard","preview-good","preview-easy");label.textContent="";label.style.opacity="0"};
+  card.addEventListener("pointerdown",e=>{
+   if(e.target.closest("button"))return;
+   active=true;moved=false;preview="";sx=e.clientX;sy=e.clientY;
+   try{card.setPointerCapture(e.pointerId)}catch(_){}
+   card.style.transition="none";
+  });
+  card.addEventListener("pointermove",e=>{
+   if(!active)return;
+   const dx=e.clientX-sx,dy=e.clientY-sy;
+   if(Math.abs(dx)>9&&Math.abs(dx)>Math.abs(dy)*1.1)moved=true;
+   if(moved){
+    const r=choice(dx);
+    if(preview!==r){card.classList.remove("preview-again","preview-hard","preview-good","preview-easy");preview=r;card.classList.add("preview-"+r)}
+    label.textContent=names[r];label.style.opacity=String(Math.min(1,.55+Math.abs(dx)/180));
+    card.style.transform="translateX("+dx+"px) rotate("+Math.max(-13,Math.min(13,dx/20))+"deg) scale(.98)";
+   }
+  });
+  card.addEventListener("pointerup",e=>{
+   if(!active)return;active=false;
+   const dx=e.clientX-sx,dy=e.clientY-sy;
+   if(moved&&Math.abs(dx)>=48&&Math.abs(dx)>Math.abs(dy)*1.1){rateFlash(choice(dx));return}
+   card.style.transition="";card.style.transform="";clearPreview();
+   if(Math.abs(dx)<12&&Math.abs(dy)<12){deckRevealed=!deckRevealed;renderFlash()}
+  });
+  card.addEventListener("pointercancel",()=>{active=false;card.style.transition="";card.style.transform="";clearPreview()});
+  card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();deckRevealed=!deckRevealed;renderFlash()}});
+  card.tabIndex=0;
   host.querySelectorAll("[data-rate]").forEach(b=>b.onclick=()=>rateFlash(b.dataset.rate));
  }
  function rateFlash(rate){
-  const w=deck[deckIndex],card=$("flipCard");if(!w||!card||card.dataset.leaving)return;card.dataset.leaving="1";card.classList.add("rate-"+rate);
-  card.style.transition="transform .38s cubic-bezier(.2,.8,.2,1),opacity .38s ease,box-shadow .2s,background .2s,border-color .2s";
-  card.style.transform=(rate==="again"||rate==="hard"?"translateX(-125%) rotate(-14deg)":"translateX(125%) rotate(14deg)");
-  card.style.opacity="0";
-  const delays={again:60000,hard:300000,good:600000,easy:345600000};const mastery=Number(w.mastery)||0;
-  w.mastery=rate==="again"?Math.max(0,mastery-1):rate==="hard"?mastery:Math.min(5,mastery+1);w.due=Date.now()+delays[rate];
+  const w=deck[deckIndex],card=$("flipCard");if(!w||!card||card.dataset.leaving)return;
+  card.dataset.leaving="1";
+  const valid=["again","hard","good","easy"].includes(rate)?rate:"good";
+  const labels={again:"ПОВТОР · 1 МИН",hard:"СЛОЖНО · 5 МИН",good:"СРЕДНЕ · 10 МИН",easy:"ЛЕГКО · 4 ДНЯ"};
+  const label=$("flashSwipeLabel");if(label){label.textContent=labels[valid];label.style.opacity="1"}
+  card.classList.remove("preview-again","preview-hard","preview-good","preview-easy");
+  card.classList.add("rate-"+valid);
+  card.style.transition="background .16s ease,border-color .16s ease,box-shadow .16s ease";
+  card.style.transform="scale(.985)";
+  const delays={again:60000,hard:300000,good:600000,easy:345600000},mastery=Number(w.mastery)||0;
+  w.mastery=valid==="again"?Math.max(0,mastery-1):valid==="hard"?mastery:Math.min(5,mastery+1);
+  w.due=Date.now()+delays[valid];
   if(w.mastery>=5&&!w.snowflakeAwarded){w.snowflakeAwarded=true;state.snowflakes=(Number(state.snowflakes)||0)+1;if(typeof toast==="function")toast("Слово полностью выучено! +1 ❄")}
   if(typeof save==="function")save();
-  setTimeout(()=>{deckIndex++;if(deckIndex<deck.length){deckRevealed=false;showFlashcard()}else{openActivity("Сессия завершена",'<div class="intro-art"><div><div class="intro-symbol">🎄</div><h2>Отличная работа!</h2><p>Ты повторила все '+deck.length+' слов(а).</p></div></div><button class="btn start-wide" id="doneCards">Готово</button>');$("doneCards").onclick=()=>{closeActivity();if(typeof render==="function")render()}}},340);
+  setTimeout(()=>{
+   card.style.transition="transform .38s cubic-bezier(.2,.8,.2,1),opacity .38s ease";
+   card.style.transform="translateX("+(valid==="again"||valid==="hard"?"-125%":"125%")+") rotate("+(valid==="again"||valid==="hard"?"-14deg":"14deg")+")";
+   card.style.opacity="0";
+   setTimeout(()=>{
+    deckIndex++;
+    if(deckIndex<deck.length){deckRevealed=false;showFlashcard()}
+    else{openActivity("Сессия завершена",'<div class="intro-art"><div><div class="intro-symbol">🎄</div><h2>Отличная работа!</h2><p>Ты повторила все '+deck.length+' слов(а).</p></div></div><button class="btn start-wide" id="doneCards">Готово</button>');$("doneCards").onclick=()=>{closeActivity();if(typeof render==="function")render()}}
+   },390);
+  },190);
  }
  startFlashcards=function(words){deck=(Array.isArray(words)?words:[]).filter(Boolean).map(x=>x.item||x).filter(w=>w&&String(w.word||"").trim());deckIndex=0;deckRevealed=false;if(!deck.length){if(typeof toast==="function")toast("В этой папке пока нет слов");return}showFlashcard()};
  showFlashcard=function(){deckRevealed=false;renderFlash()};drawCardFront=function(){deckRevealed=false;renderFlash()};drawCardBack=function(){deckRevealed=true;renderFlash()};
@@ -615,6 +660,35 @@ closeActivity=function(){stopFallingCrystals();oldCloseActivity()};
  window.repairWordifoxTranslations=repairAll;
  setTimeout(()=>{addRepairButton();if(state.words.some(w=>missing(w.translation)||(w.example&&!w.exampleTranslation)))repairAll()},900);
  document.body.dataset.location=state.crystalBackground||"cave";
+})();
+
+
+(function(){
+ const st=document.createElement("style");
+ st.textContent=
+ '#activity.flashcards-fullscreen{padding:0!important;background:var(--wordifox-bg,linear-gradient(180deg,#07172f,#0e4b5c))!important}'+
+ '#activity.flashcards-fullscreen .full-head{height:54px;background:#071b2de8;color:#fff;border:0}'+
+ '#activity.flashcards-fullscreen .full-title{color:#fff}'+
+ '#activity.flashcards-fullscreen .back{background:#ffffff18;color:#fff;border-color:#ffffff35}'+
+ '#activity.flashcards-fullscreen .full-body{width:100%;max-width:none;min-height:calc(100dvh - 54px);padding:12px 14px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column}'+
+ '#activity.flashcards-fullscreen .flash-study{width:100%;max-width:none;min-height:calc(100dvh - 78px - env(safe-area-inset-bottom));height:calc(100dvh - 78px - env(safe-area-inset-bottom));padding:0;gap:10px}'+
+ '#activity.flashcards-fullscreen .flash-study-card{flex:1;min-height:0;width:100%;border-radius:25px;padding:24px 18px;touch-action:pan-y;position:relative}'+
+ '#activity.flashcards-fullscreen .flash-study-card .flash-word{font-size:clamp(40px,10vw,76px)}'+
+ '#activity.flashcards-fullscreen .flash-study-card.preview-again{background:#ffe0e2;border-color:#e0525d;box-shadow:0 0 0 5px #e0525d35}'+
+ '#activity.flashcards-fullscreen .flash-study-card.preview-hard{background:#ffebcf;border-color:#e49a42;box-shadow:0 0 0 5px #e49a4235}'+
+ '#activity.flashcards-fullscreen .flash-study-card.preview-good{background:#dcecff;border-color:#5798dc;box-shadow:0 0 0 5px #5798dc35}'+
+ '#activity.flashcards-fullscreen .flash-study-card.preview-easy{background:#d9f3df;border-color:#45a66a;box-shadow:0 0 0 5px #45a66a35}'+
+ '#activity.flashcards-fullscreen .flash-study-card.rate-again{background:#ffe0e2!important;border:3px solid #e0525d!important;box-shadow:0 0 0 7px #e0525d44!important}'+
+ '#activity.flashcards-fullscreen .flash-study-card.rate-hard{background:#ffebcf!important;border:3px solid #e49a42!important;box-shadow:0 0 0 7px #e49a4244!important}'+
+ '#activity.flashcards-fullscreen .flash-study-card.rate-good{background:#dcecff!important;border:3px solid #5798dc!important;box-shadow:0 0 0 7px #5798dc44!important}'+
+ '#activity.flashcards-fullscreen .flash-study-card.rate-easy{background:#d9f3df!important;border:3px solid #45a66a!important;box-shadow:0 0 0 7px #45a66a44!important}'+
+ '.flash-swipe-label{position:absolute;z-index:3;top:20px;left:50%;transform:translateX(-50%);padding:10px 17px;border-radius:30px;background:#172b3b;color:white;font-size:12px;font-weight:900;letter-spacing:1px;opacity:0;pointer-events:none;white-space:nowrap;box-shadow:0 5px 20px #0002}'+
+ '#activity.flashcards-fullscreen #cardControls{width:100%}'+
+ '#activity.flashcards-fullscreen .flash-study-controls{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}'+
+ '#activity.flashcards-fullscreen .flash-rate{min-height:58px}'+
+ '#activity.flashcards-fullscreen .flash-hint{margin:0;text-align:center;color:#e3edf4;font-size:11px}'+
+ '@media(max-width:420px){#activity.flashcards-fullscreen .full-body{padding:9px 10px calc(10px + env(safe-area-inset-bottom))}#activity.flashcards-fullscreen .flash-study{height:calc(100dvh - 72px - env(safe-area-inset-bottom));min-height:calc(100dvh - 72px - env(safe-area-inset-bottom))}#activity.flashcards-fullscreen .flash-study-card{border-radius:22px;padding:20px 14px}#activity.flashcards-fullscreen .flash-rate{font-size:11px;min-height:55px}}';
+ document.head.appendChild(st);
 })();
 
 </script></body></html>
