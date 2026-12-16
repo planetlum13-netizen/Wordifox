@@ -439,14 +439,13 @@ function blastRender(){
 
 function blastEnableShipControl(){
  const ship=$("blastPlayerShip"),game=document.querySelector(".blast-game");if(!ship||!game)return;
- ship.style.position="absolute";ship.style.left="50%";ship.style.top="auto";ship.style.bottom="12px";ship.style.transform="translateX(-50%)";
- let dragging=false,offsetX=0,offsetY=0;
- const place=(x,y)=>{const r=game.getBoundingClientRect(),w=ship.offsetWidth,h=ship.offsetHeight;const px=Math.max(0,Math.min(r.width-w,x-r.left-offsetX)),py=Math.max(0,Math.min(r.height-h,x-r.top-offsetY));ship.style.left=px+"px";ship.style.top=py+"px";ship.style.bottom="auto";ship.style.transform="none"};
- ship.addEventListener("pointerdown",e=>{dragging=true;const r=ship.getBoundingClientRect();offsetX=e.clientX-r.left;offsetY=e.clientY-r.top;ship.setPointerCapture(e.pointerId);e.preventDefault()});
- ship.addEventListener("pointermove",e=>{if(dragging){const r=game.getBoundingClientRect(),w=ship.offsetWidth,h=ship.offsetHeight;const px=Math.max(0,Math.min(r.width-w,e.clientX-r.left-offsetX)),py=Math.max(0,Math.min(r.height-h,e.clientY-r.top-offsetY));ship.style.left=px+"px";ship.style.top=py+"px";ship.style.bottom="auto";ship.style.transform="none"}});
+ let dragging=false,startX=0,startY=0,baseX=0,baseY=0,dx=0,dy=0;
+ const move=(x,y)=>{const r=game.getBoundingClientRect(),sr=ship.getBoundingClientRect();dx=Math.max(-sr.left+r.left,Math.min(r.right-sr.right,baseX+x-startX));dy=Math.max(-sr.top+r.top,Math.min(r.bottom-sr.bottom,baseY+y-startY));ship.style.transform="translate("+dx+"px,"+dy+"px)"};
+ ship.addEventListener("pointerdown",e=>{dragging=true;startX=e.clientX;startY=e.clientY;baseX=dx;baseY=dy;ship.setPointerCapture(e.pointerId);e.preventDefault()});
+ ship.addEventListener("pointermove",e=>{if(dragging)move(e.clientX,e.clientY)});
  const stop=e=>{dragging=false;if(ship.hasPointerCapture(e.pointerId))ship.releasePointerCapture(e.pointerId)};
  ship.addEventListener("pointerup",stop);ship.addEventListener("pointercancel",stop);
- const key=e=>{if(!document.querySelector(".blast-game")){window.removeEventListener("keydown",key);return}const k=e.key;if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(k))return;e.preventDefault();const r=game.getBoundingClientRect(),sr=ship.getBoundingClientRect(),step=24;let x=sr.left-r.left+(k==="ArrowLeft"?-step:k==="ArrowRight"?step:0),y=sr.top-r.top+(k==="ArrowUp"?-step:k==="ArrowDown"?step:0);ship.style.left=Math.max(0,Math.min(r.width-ship.offsetWidth,x))+"px";ship.style.top=Math.max(0,Math.min(r.height-ship.offsetHeight,y))+"px";ship.style.bottom="auto";ship.style.transform="none"};
+ const key=e=>{if(!document.querySelector(".blast-game")){window.removeEventListener("keydown",key);return}const k=e.key;if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(k))return;e.preventDefault();const step=20;if(k==="ArrowLeft")dx-=step;if(k==="ArrowRight")dx+=step;if(k==="ArrowUp")dy-=step;if(k==="ArrowDown")dy+=step;const r=game.getBoundingClientRect(),sr=ship.getBoundingClientRect();dx=Math.max(-sr.left+r.left,Math.min(r.right-sr.right,dx));dy=Math.max(-sr.top+r.top,Math.min(r.bottom-sr.bottom,dy));ship.style.transform="translate("+dx+"px,"+dy+"px)"};
  window.addEventListener("keydown",key);
 }
 function blastHit(a,b){if(blastPaused||blastEnded)return;if(a.bonus){blastBoostUntil=Date.now()+10000;blastAsteroids=blastAsteroids.filter(x=>x!==a);$("blastStatus").textContent="Усиление ×2 на 10 секунд!";blastHud();blastDraw()}else if(a.correct){b.classList.add("blast-hit");const ship=document.querySelector(".blast-player-ship");if(ship){ship.classList.remove("blast-firing");void ship.offsetWidth;ship.classList.add("blast-firing");setTimeout(()=>ship.classList.remove("blast-firing"),650)}setTimeout(blastCorrect,520)}else{b.classList.add("blast-miss");blastWrong();setTimeout(()=>b.classList.remove("blast-miss"),350)}}
@@ -1281,7 +1280,7 @@ h2{margin:0 0 9px}
 .blast-level-row,.blast-streak-row{margin-top:3px!important}
 .blast-level-track,.blast-streak-track{margin-top:2px!important}
 .blast-field{
-  height:clamp(390px,58vh,540px)!important;min-height:390px!important;
+  height:clamp(390px,58vh,540px)!important;min-height:300px!important;
   margin:3px auto!important;overflow:hidden!important;
 }
 .blast-asteroid{
@@ -1353,11 +1352,11 @@ h2{margin:0 0 9px}
 .blast-bottom-actions>span{font-size:10px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
 .blast-player-ship{grid-area:ship!important;position:relative!important;left:auto!important;top:auto!important;bottom:auto!important;transform:none!important;width:88px!important;height:60px!important;margin:0!important;z-index:5!important;cursor:grab!important;touch-action:none!important;animation:none!important;filter:drop-shadow(0 3px 5px #020b1a99)!important}
 .blast-player-ship .blast-ship-svg{width:100%!important;height:100%!important}
-.blast-ship-hint{grid-area:ship!important;position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;align-self:end!important;justify-self:center!important;transform:translateY(11px)!important;font-size:7px!important;white-space:nowrap!important;z-index:6!important;pointer-events:none!important;opacity:.8}
+ .blast-ship-hint{display:none!important;grid-area:ship!important;position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;align-self:end!important;justify-self:center!important;transform:translateY(11px)!important;font-size:7px!important;white-space:nowrap!important;z-index:6!important;pointer-events:none!important;opacity:.8}
 .blast-asteroid{width:clamp(92px,27vw,140px)!important;height:clamp(86px,25vw,132px)!important}
 @media(max-width:500px){
  .blast-game{padding:calc(5px + env(safe-area-inset-top)) 9px 7px!important;gap:4px!important}
- .blast-field{min-height:430px!important}
+ .blast-field{min-height:300px!important}
  .blast-game-bottom{grid-template-columns:minmax(0,1fr) 78px!important;gap:2px 5px!important}
  .blast-score-level{gap:7px!important}
  .blast-score-box>b{font-size:21px!important}
