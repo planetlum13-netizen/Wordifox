@@ -411,13 +411,13 @@ function blastRender(){
  blastDraw();blastHud();blastEnableShipControl();
 }
 function blastEnableShipControl(){
- const ship=$("blastPlayerShip"),field=$("blastField");if(!ship||!field)return;
- const move=x=>{const r=field.getBoundingClientRect(),sr=ship.getBoundingClientRect(),v=Math.max(0,Math.min(r.width-sr.width,x-r.left-sr.width/2));ship.style.left=v+"px";ship.style.transform="none";ship.style.marginLeft="0";ship.style.marginRight="0"};
- ship.style.position="absolute";ship.style.bottom="8px";ship.style.left="50%";ship.style.transform="translateX(-50%)";ship.style.touchAction="none";
+ const ship=$("blastPlayerShip"),game=document.querySelector(".blast-game");if(!ship||!game)return;
+ ship.style.position="relative";ship.style.bottom="auto";ship.style.left="0px";ship.style.touchAction="none";
+ const move=x=>{const r=game.getBoundingClientRect(),w=ship.getBoundingClientRect().width,center=r.left+r.width/2,delta=x-center,limit=Math.max(0,(r.width-w)/2);ship.style.left=Math.max(-limit,Math.min(limit,delta))+"px"};
  ship.addEventListener("pointerdown",e=>{ship.setPointerCapture(e.pointerId);move(e.clientX)});
  ship.addEventListener("pointermove",e=>{if(ship.hasPointerCapture(e.pointerId))move(e.clientX)});
  ship.addEventListener("pointerup",e=>{if(ship.hasPointerCapture(e.pointerId))ship.releasePointerCapture(e.pointerId)});
- const key=e=>{if(!document.querySelector(".blast-game")){window.removeEventListener("keydown",key);return}if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;e.preventDefault();const r=field.getBoundingClientRect(),sr=ship.getBoundingClientRect(),step=34,cur=sr.left-r.left;move(r.left+cur+(e.key==="ArrowLeft"?-step:step)+sr.width/2)};
+ const key=e=>{if(!document.querySelector(".blast-game")){window.removeEventListener("keydown",key);return}if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;e.preventDefault();const current=parseFloat(ship.style.left)||0;const limit=Math.max(0,(game.clientWidth-ship.offsetWidth)/2);ship.style.left=Math.max(-limit,Math.min(limit,current+(e.key==="ArrowLeft"?-32:32)))+"px"};
  window.addEventListener("keydown",key);
 }
 function blastHit(a,b){if(blastPaused||blastEnded)return;if(a.bonus){blastBoostUntil=Date.now()+10000;blastAsteroids=blastAsteroids.filter(x=>x!==a);$("blastStatus").textContent="Усиление ×2 на 10 секунд!";blastHud();blastDraw()}else if(a.correct){b.classList.add("blast-hit");const ship=document.querySelector(".blast-player-ship");if(ship){ship.classList.remove("blast-firing");void ship.offsetWidth;ship.classList.add("blast-firing");setTimeout(()=>ship.classList.remove("blast-firing"),650)}setTimeout(blastCorrect,520)}else{b.classList.add("blast-miss");blastWrong();setTimeout(()=>b.classList.remove("blast-miss"),350)}}
