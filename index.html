@@ -508,7 +508,7 @@ closeActivity=function(){stopFallingCrystals();oldCloseActivity()};
   host.innerHTML='<div class="flash-study"><div class="flash-study-head"><span>КАРТОЧКА '+(deckIndex+1)+' ИЗ '+deck.length+'</span><span>'+Math.round((deckIndex+1)/deck.length*100)+'%</span></div><div class="flash-study-progress"><i style="width:'+((deckIndex+1)/deck.length*100)+'%"></i></div><div class="flash-study-card '+(deckRevealed?"is-back":"")+'" id="flipCard"><button class="audio" id="speakCard" aria-label="Прослушать слово">🔊</button><div class="flash-swipe-label" id="flashSwipeLabel"></div><div class="flash-study-inner" id="cardContent"></div></div><div id="cardControls"></div><div class="flash-hint">Нажми на карточку, чтобы перевернуть. Свайп влево или вправо — оценить слово.</div></div>';
   const content=$("cardContent");
   if(deckRevealed){
-   content.innerHTML='<div class="eyebrow">ПЕРЕВОД</div><div class="flash-word">'+safe(w.translation||"Перевод уточнить")+'</div><p class="muted">'+safe(w.pos||"")+'</p>'+example;
+   content.innerHTML='<div class="eyebrow">АНГЛИЙСКОЕ СЛОВО</div><div class="flash-word flash-word-original">'+safe(w.word||"Без слова")+'</div><div class="muted">'+safe(w.ipa||"")+'</div><div class="flash-translation-divider"></div><div class="eyebrow">ПЕРЕВОД</div><div class="flash-word flash-word-translation">'+safe(w.translation||"Перевод уточнить")+'</div><p class="muted">'+safe(w.pos||"")+'</p>'+example;
    $("cardControls").innerHTML='<div class="flash-study-controls"><button class="flash-rate" data-rate="again">Повтор<small>1 минута</small></button><button class="flash-rate" data-rate="hard">Сложно<small>5 минут</small></button><button class="flash-rate" data-rate="good">Средне<small>10 минут</small></button><button class="flash-rate" data-rate="easy">Легко<small>4 дня</small></button></div>';
   }else{
    content.innerHTML=(typeof wordVisual==="function"?wordVisual(w,true):"")+'<div class="flash-word">'+safe(w.word||"Без слова")+'</div><div class="muted">'+safe(w.ipa||"")+'</div>'+example;
@@ -684,6 +684,9 @@ closeActivity=function(){stopFallingCrystals();oldCloseActivity()};
  '#activity.flashcards-fullscreen .flash-study-card.rate-good{background:#dcecff!important;border:3px solid #5798dc!important;box-shadow:0 0 0 7px #5798dc44!important}'+
  '#activity.flashcards-fullscreen .flash-study-card.rate-easy{background:#d9f3df!important;border:3px solid #45a66a!important;box-shadow:0 0 0 7px #45a66a44!important}'+
  '.flash-swipe-label{position:absolute;z-index:3;top:20px;left:50%;transform:translateX(-50%);padding:10px 17px;border-radius:30px;background:#172b3b;color:white;font-size:12px;font-weight:900;letter-spacing:1px;opacity:0;pointer-events:none;white-space:nowrap;box-shadow:0 5px 20px #0002}'+
+ '#activity.flashcards-fullscreen .flash-word-original{font-size:clamp(25px,6vw,42px);margin-bottom:2px}'+
+ '#activity.flashcards-fullscreen .flash-translation-divider{width:54px;height:2px;border-radius:4px;background:#d5bd79;margin:8px auto}'+
+ '#activity.flashcards-fullscreen .flash-word-translation{font-size:clamp(30px,7vw,48px)}'+
  '#activity.flashcards-fullscreen #cardControls{width:100%}'+
  '#activity.flashcards-fullscreen .flash-study-controls{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}'+
  '#activity.flashcards-fullscreen .flash-rate{min-height:58px}'+
