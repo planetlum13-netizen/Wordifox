@@ -812,11 +812,10 @@ function startTest(pool,cfg){
  $("testQuit").onclick=()=>{if(confirm("Выйти из теста?")){clearInterval(t.timer);closeActivity()}};
  $("testPrev").onclick=()=>{if(t.i){t.i--;question()}};
  $("testNext").onclick=()=>{if(t.i===qs.length-1){const n=t.a.filter(x=>!x).length;if(n&&!confirm("Без ответа осталось: "+n+". Завершить?"))return;end()}else{t.i++;question()}};
- const feedback=(v)=>{if(t.a[t.i])return;t.a[t.i]={value:v};const ok=isCorrect(qs[t.i],t.a[t.i]),correct=right(qs[t.i]);const fb=$("testFeedback");if(cfg.instant){fb.innerHTML=`<div class="test-feedback ${ok?"yes":"no"}" role="status" aria-live="assertive"><b>${ok?"✓ Верно!":"✕ Неверно"}</b>${ok?"":`<div class="test-feedback-correct">Правильный ответ: ${safe(correct)}</div>`}</div>`;fb.scrollIntoView({behavior:"smooth",block:"nearest"});}else fb.innerHTML="";document.querySelectorAll("[data-pick],#testWrite,#testCheck").forEach(x=>x.disabled=true);const next=$("testNext");if(cfg.instant&&next)next.disabled=true;if(cfg.instant)setTimeout(()=>{if(t.ended)return;if(t.i===qs.length-1)end();else{t.i++;question()}},1800)};
- document.querySelectorAll("[data-pick]").forEach(b=>b.addEventListener("click",()=>feedback(b.dataset.pick),{once:true}));
- if(q.kind==="written"){$("testCheck").onclick=()=>{if(!$("testWrite").value.trim()){toast("Введи ответ");return}feedback($("testWrite").value.trim())};if(old)$("testWrite").value=old.value}
- 
- if(old&&q.kind!=="written"){$("[data-pick]")?.classList.add("chosen")}
+ const feedback=(v)=>{if(cfg.instant&&t.a[t.i])return;t.a[t.i]={value:v};const ok=isCorrect(qs[t.i],t.a[t.i]),correct=right(qs[t.i]);const fb=$("testFeedback");if(cfg.instant){fb.innerHTML=`<div class="test-feedback ${ok?"yes":"no"}" role="status" aria-live="assertive"><b>${ok?"✓ Верно!":"✕ Неверно"}</b>${ok?"":`<div class="test-feedback-correct">Правильный ответ: ${safe(correct)}</div>`}</div>`;fb.scrollIntoView({behavior:"smooth",block:"nearest"});document.querySelectorAll("[data-pick],#testWrite,#testCheck").forEach(x=>x.disabled=true);const next=$("testNext");if(next)next.disabled=true;setTimeout(()=>{if(t.ended)return;if(t.i===qs.length-1)end();else{t.i++;question()}},1800)}else{document.querySelectorAll("[data-pick]").forEach(x=>{const selected=x.dataset.pick===String(v);x.classList.toggle("chosen",selected);x.setAttribute("aria-pressed",String(selected))});if(fb)fb.innerHTML="";const next=$("testNext");if(next)next.disabled=false}};
+ document.querySelectorAll("[data-pick]").forEach(b=>b.addEventListener("click",()=>feedback(b.dataset.pick)));
+ if(q.kind==="written"){$("testCheck").onclick=()=>{const v=$("testWrite").value.trim();if(!v){toast("Введи ответ");return}if(cfg.instant)feedback(v);else{t.a[t.i]={value:v};$("testFeedback").innerHTML='<div class="test-saved-note">Ответ сохранён. Результат будет показан в конце теста.</div>'}};if(old)$("testWrite").value=old.value}
+ if(old&&q.kind!=="written"){document.querySelectorAll("[data-pick]").forEach(b=>{const selected=b.dataset.pick===String(old.value);b.classList.toggle("chosen",selected);b.setAttribute("aria-pressed",String(selected))});if(cfg.instant){const ok=isCorrect(q,old);$("testFeedback").innerHTML='<div class="test-feedback '+(ok?"yes":"no")+'"><b>'+(ok?"✓ Верно!":"✕ Неверно")+'</b>'+(ok?"":'<div class="test-feedback-correct">Правильный ответ: '+safe(right(q))+'</div>')+'</div>';document.querySelectorAll("[data-pick]").forEach(x=>x.disabled=true)}}
  }
  function results(rows,s){
  const key=activeFolder||"Все слова",prev=(state.testHistory[key]||[])[1],delta=prev?s.percent-prev.percent:null;
@@ -1017,4 +1016,4 @@ h2{margin:0 0 9px}
 .hero h1,.intro-art h2,.match-scene h1,.match-scene h2,.blast-scene h1,.blast-scene h2,.crystal-scene h1,.crystal-scene h2{color:#fff}
 .hero p,.intro-art p,.match-scene .muted,.blast-scene .muted,.crystal-scene .muted{color:#e3e7e8}
 @media(max-width:520px){main{padding:14px 11px 22px}.full-body{padding:12px 11px 22px}.panel{padding:11px}.tile{padding:11px}.section-head{margin:14px 0 7px}}
-</style></body></html>
+.test-play .test-opt.chosen{border:2px solid #347b50!important;background:#e8f4e9!important;box-shadow:0 0 0 2px #347b5020}.test-play .test-saved-note{margin-top:12px;padding:12px;border-radius:12px;background:#eef5ed;color:#315b3b;font-size:13px;font-weight:700}</style></body></html>
