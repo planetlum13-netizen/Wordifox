@@ -812,8 +812,8 @@ function startTest(pool,cfg){
  $("testQuit").onclick=()=>{if(confirm("Выйти из теста?")){clearInterval(t.timer);closeActivity()}};
  $("testPrev").onclick=()=>{if(t.i){t.i--;question()}};
  $("testNext").onclick=()=>{if(t.i===qs.length-1){const n=t.a.filter(x=>!x).length;if(n&&!confirm("Без ответа осталось: "+n+". Завершить?"))return;end()}else{t.i++;question()}};
- const feedback=(v)=>{t.a[t.i]={value:v};const ok=isCorrect(qs[t.i],t.a[t.i]),correct=right(qs[t.i]);$("testFeedback").innerHTML=cfg.instant?`<div class="test-feedback ${ok?"yes":"no"}" style="display:block;margin:14px 0;padding:16px;border-radius:14px;font-size:16px;line-height:1.45"><b>${ok?"✓ Верно!":"✕ Неверно"}</b>${ok?"":`<div style="margin-top:6px;font-weight:600">Правильный ответ: ${safe(correct)}</div>`}</div>`:"";document.querySelectorAll("[data-pick],#testWrite,#testCheck").forEach(x=>x.disabled=true);if(cfg.instant)setTimeout(()=>{if(t.ended)return;if(t.i===qs.length-1)end();else{t.i++;question()}},1600)};
- document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>feedback(b.dataset.pick));
+ const feedback=(v)=>{if(t.a[t.i])return;t.a[t.i]={value:v};const ok=isCorrect(qs[t.i],t.a[t.i]),correct=right(qs[t.i]);const fb=$("testFeedback");if(cfg.instant){fb.innerHTML=`<div class="test-feedback ${ok?"yes":"no"}" role="status" aria-live="assertive"><b>${ok?"✓ Верно!":"✕ Неверно"}</b>${ok?"":`<div class="test-feedback-correct">Правильный ответ: ${safe(correct)}</div>`}</div>`;fb.scrollIntoView({behavior:"smooth",block:"nearest"});}else fb.innerHTML="";document.querySelectorAll("[data-pick],#testWrite,#testCheck").forEach(x=>x.disabled=true);const next=$("testNext");if(cfg.instant&&next)next.disabled=true;if(cfg.instant)setTimeout(()=>{if(t.ended)return;if(t.i===qs.length-1)end();else{t.i++;question()}},1800)};
+ document.querySelectorAll("[data-pick]").forEach(b=>b.addEventListener("click",()=>feedback(b.dataset.pick),{once:true}));
  if(q.kind==="written"){$("testCheck").onclick=()=>{if(!$("testWrite").value.trim()){toast("Введи ответ");return}feedback($("testWrite").value.trim())};if(old)$("testWrite").value=old.value}
  
  if(old&&q.kind!=="written"){$("[data-pick]")?.classList.add("chosen")}
@@ -878,6 +878,16 @@ testStyle.textContent+=`
 .test-results [hidden]{display:none!important}
 .test-results .test-review{margin-top:8px}
 @media(max-width:420px){.test-results .test-chart-wrap{gap:14px}.test-results .test-donut{width:138px;height:138px}.test-results .test-history-row{display:grid;gap:3px}.test-results .test-history-row span{text-align:left}}
+.test-play .test-opt{width:100%;min-height:60px;padding:16px 15px;border-radius:16px;font-size:16px;line-height:1.35;text-align:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent;pointer-events:auto;position:relative;z-index:2;user-select:none;-webkit-user-select:none}
+.test-play .test-line .btn,.test-play .test-x,.test-play #testCheck{min-height:52px;min-width:52px;touch-action:manipulation;position:relative;z-index:2}
+.test-play .test-opts{gap:12px;position:relative;z-index:2}
+.test-play #testFeedback{position:sticky;bottom:8px;z-index:8;margin:12px 0;scroll-margin:20px}
+.test-play .test-feedback{display:block!important;padding:18px;border:2px solid currentColor;border-radius:16px;font-size:18px;line-height:1.45;box-shadow:0 8px 24px #172b3b20}
+.test-play .test-feedback.yes{background:#e5f7e9!important;color:#176b38!important;border-color:#65b77c!important}
+.test-play .test-feedback.no{background:#fff0ee!important;color:#a52d35!important;border-color:#df7779!important}
+.test-play .test-feedback-correct{margin-top:8px;font-size:15px;font-weight:750}
+.test-play .test-opt:disabled{opacity:1;cursor:default}
+@media(max-width:520px){.test-play .test-opt{min-height:64px;font-size:16px;padding:17px 13px}.test-play .test-line .btn{min-height:54px}}
 
 `;
 
